@@ -1,148 +1,138 @@
-﻿import Phaser from 'phaser';
-import { Battle } from './core/battle';
-import type { Direction, Pokemon, Stage } from './core/battle';
-import { BattleScene } from './game/BattleScene';
-import { bindDisplay } from './ui/display';
-import { PlacementState } from './ui/placement-state';
-import { bindPlacement } from './ui/placement';
-import type { PlacementController } from './ui/placement';
-import pokemonData from './data/pokemon.json';
-import stageData from './data/stage.json';
+import { addDeckCard, countCards, createPrototypeCollection, createSampleDeck, removeDeckCard, validateDeck } from './core/deck';
+import type { Deck } from './core/deck';
+import { findPokemonCard, findPokemonCards, pokemonCardCatalog, pokemonCards } from './core/pokemon-cards';
+import type { PokemonCard } from './core/pokemon-cards';
+import { findPokemonUnit } from './core/pokemon-units';
+import { escapeHtml as esc, portrait } from './ui/card-art';
 import './style.css';
+import './ui/app.css';
 
-// 로컬 JSON의 타입 계약을 검사합니다. 서버/에디터 입력을 도입할 때는 런타임 검증을 추가합니다.
-const roster: Pokemon[] = pokemonData.map(item => {
-  if (item.terrain !== 'high' && item.terrain !== 'ground') throw new Error('잘못된 배치 지형');
-  return { ...item, terrain: item.terrain };
-});
-const stage: Stage = stageData;
-let battle = new Battle(stage, roster);
-function element<T extends HTMLElement>(id: string): T {
-  const node = document.getElementById(id);
-  if (!node) throw new Error(`필수 UI 누락: ${id}`);
-  return node as T;
+const root = document.querySelector<HTMLElement>('#view');
+const shell = document.querySelector<HTMLElement>('#app');
+if (!root || !shell) throw new Error('앱 진입점이 없습니다.');
+const view = root;
+const app = shell;
+const collection = createPrototypeCollection();
+const decks: Deck[] = [createSampleDeck()];
+let nextDeckId = 2;
+let leaveBattle: (() => void) | null = null;
+let navigationVersion = 0;
+let pageEvents = new AbortController();
+
+function heading(kicker: string, title: string, description: string): string {
+  return `<div class="page-heading"><span class="eyebrow">${kicker}</span><h1>${title}</h1><p>${description}</p></div>`;
 }
-const status = element('status');
-const cards = new Map<string, HTMLButtonElement>();
-let lastUi = '';
-const placementState = new PlacementState();
-let placement: PlacementController | null = null;
-
-const scene = new BattleScene(() => battle, (x, y) => {
-  if (placementState.phase === 'dragging') {
-    placement?.reserve(x, y);
-  } else if (!placementState.active) {
-    const unit = battle.units.find(item => item.x === x && item.y === y);
-    scene.selectedUnit = unit?.id ?? null;
-    status.textContent = unit ? `${unit.pokemon.name} 선택 · 철수 시 코스트는 반환되지 않습니다.` : '하단 포켓몬을 타일까지 드래그해 주세요.';
+function bindButton(id: string, action: () => void): void {
+  view.querySelector(`#${id}`)?.addEventListener('click', action, { signal: pageEvents.signal });
+}
+function prepare(page: string): void {
+  // 화면을 떠날 때 이전 DOM 입력과 Phaser 수명을 끝냅니다. 늦게 완료된 import도 무시합니다.
+  navigationVersion++; leaveBattle?.(); leaveBattle = null;
+  pageEvents.abort(); pageEvents = new AbortController();
+  app.classList.remove('is-battle');
+  document.querySelectorAll<HTMLButtonElement>('[data-page]').forEach(button => button.setAttribute('aria-current', button.dataset.page === page ? 'page' : 'false'));
+  view.scrollTop = 0;
+}
+function home(): void {
+  prepare('home');
+  view.innerHTML = `<section class="home-hero"><div><span class="eyebrow">CROSSOVER DEFENSE / FIELD TERMINAL</span><h1>작은 카드에서,<br>당신의 방어선으로.</h1><p>포켓몬을 모으고 덱을 편성해 전장에 나서세요.</p><button id="home-battle" class="primary">전투 준비 →</button><div class="home-stats"><span><b>151</b> 카드 종류</span><span><b>453</b> 임시 보유 카드</span><span><b>${decks.length}</b> 편성 덱</span></div></div><div class="hero-emblem">${portrait('pikachu','#f5cc55')}<span>01 / FIRST CONTACT</span></div></section><section class="menu-grid"><button id="home-cards" class="menu-tile"><span>02 / COLLECTION</span><h2>카드</h2><p>덱 편성 · 전체 카드 일람</p><b>↗</b></button><button id="home-gacha" class="menu-tile"><span>03 / RECRUITMENT</span><h2>뽑기 <small>준비 중</small></h2><p>아직 구현되지 않은 기능입니다.</p><b>↗</b></button></section>`;
+  bindButton('home-battle', () => deckList(true)); bindButton('home-cards', cardsHub); bindButton('home-gacha', gacha);
+}
+function cardsHub(): void {
+  prepare('cards');
+  view.innerHTML = heading('COLLECTION', '카드 관리', '가지고 있는 카드로 다음 전투를 준비하세요.') + `<section class="menu-grid"><button id="open-decks" class="menu-tile"><span>DECK BUILDER</span><h2>덱 편성</h2><p>40장 덱 만들기 · 현재 ${decks.length}개</p><b>→</b></button><button id="open-catalog" class="menu-tile"><span>CARD LIBRARY</span><h2>카드 일람</h2><p>151종 · 각 3장 임시 보유</p><b>→</b></button></section>`;
+  bindButton('open-decks', () => deckList(false)); bindButton('open-catalog', catalog);
+}
+function gacha(): void {
+  prepare('gacha'); view.innerHTML = heading('RECRUITMENT', '뽑기', '새로운 동료를 만나는 곳') + `<div class="empty-state"><span>◇</span><h2>준비 중입니다</h2><p>현재는 모든 카드가 3장씩 지급됩니다.<br>뽑기와 재화 시스템은 아직 구현하지 않았습니다.</p><button id="gacha-back">메인으로</button></div>`;
+  bindButton('gacha-back', home);
+}
+function deckList(forBattle: boolean): void {
+  prepare(forBattle ? 'battle' : 'cards');
+  view.innerHTML = heading(forBattle ? 'OPERATION / DECK SELECT' : 'DECK BUILDER', forBattle ? '출전 덱 선택' : '나의 덱', forBattle ? '정확히 40장으로 편성된 덱만 전투에 사용할 수 있습니다.' : '40장 미만·초과 상태도 편집 완료할 수 있습니다.') + `<div class="page-actions"><button id="new-deck">+ 새 덱 만들기</button><button id="deck-back" class="muted">카드 관리</button></div><div class="deck-list">${decks.map(deck => {
+    const errors = validateDeck(deck, collection);
+    return `<article class="deck-tile"><div class="deck-symbol">▱</div><div><span class="eyebrow">${errors.length ? 'INCOMPLETE' : 'READY'}</span><h2>${esc(deck.name)}</h2><p class="${errors.length ? 'warning' : 'ready-text'}">${deck.cardIds.length} / 40장 · ${errors.length ? '전투 사용 불가' : '전투 사용 가능'}</p><small>${countCards(deck.cardIds).size}종 편성</small></div><div class="deck-buttons"><button data-edit="${deck.id}">편집</button>${forBattle ? `<button data-launch="${deck.id}" class="primary" ${errors.length ? 'disabled' : ''}>이 덱으로 출전 →</button>` : ''}</div></article>`;
+  }).join('')}</div>`;
+  bindButton('new-deck', () => { const deck = { id: `deck-${nextDeckId++}`, name: `새 덱 ${decks.length + 1}`, cardIds: [] }; decks.push(deck); editDeck(deck); });
+  bindButton('deck-back', cardsHub);
+  view.querySelectorAll<HTMLButtonElement>('[data-edit]').forEach(button => button.addEventListener('click', () => { const deck = decks.find(deck => deck.id === button.dataset.edit); if (deck) editDeck(deck); }, { signal: pageEvents.signal }));
+  view.querySelectorAll<HTMLButtonElement>('[data-launch]').forEach(button => button.addEventListener('click', () => { const deck = decks.find(deck => deck.id === button.dataset.launch); if (deck) void enterBattle(deck); }, { signal: pageEvents.signal }));
+}
+function cardMarkup(card: PokemonCard, editing: boolean, count = 0): string {
+  const unit = findPokemonUnit(card.unitId);
+  if (!unit) return '';
+  const types = card.types.map(id => pokemonCardCatalog.types.find(type => type.id === id)?.nameKo ?? id).join(' / ');
+  return `<article class="library-card" style="--pokemon-color:${unit.color}"><div class="library-top"><span>No.${String(card.dexNumber).padStart(3,'0')}</span><strong>${unit.cost}<small> DP</small></strong></div><div class="library-art">${portrait(card.unitId, unit.color)}</div><h3>${esc(card.nameKo)}</h3><p>${esc(types)}</p><small>${unit.role} · 공격 ${unit.attack}</small><div class="library-bottom"><span>보유 ${collection.get(card.id) ?? 0}장${editing ? ` · 편성 ${count}` : ''}</span>${editing ? `<button data-add="${card.id}" aria-label="${esc(card.nameKo)} 한 장 추가" ${count >= (collection.get(card.id) ?? 0) ? 'disabled' : ''}>+</button>` : ''}</div></article>`;
+}
+function filters(): string {
+  return `<div class="catalog-filters"><label>이름 / 도감 번호<input id="card-search" type="search" placeholder="피카츄 또는 025" autocomplete="off"></label><label>타입<select id="type-filter"><option value="">모든 타입</option>${pokemonCardCatalog.types.map(type => `<option value="${type.id}">${type.nameKo}</option>`).join('')}</select></label><span id="filtered-count"></span></div>`;
+}
+function bindFilters(render: () => void): void {
+  view.querySelector('#card-search')?.addEventListener('input', render, { signal: pageEvents.signal });
+  view.querySelector('#type-filter')?.addEventListener('change', render, { signal: pageEvents.signal });
+}
+function filteredCards(): PokemonCard[] {
+  const query = view.querySelector<HTMLInputElement>('#card-search')?.value ?? '';
+  const value = view.querySelector<HTMLSelectElement>('#type-filter')?.value;
+  const type = pokemonCardCatalog.types.find(type => type.id === value)?.id;
+  return findPokemonCards(query, type);
+}
+function catalog(): void {
+  prepare('cards');
+  view.innerHTML = heading('CARD LIBRARY', '카드 일람', '1세대 151종 · 각 3장 보유 · 전투 능력치는 임시 값입니다.') + `<button id="catalog-back" class="muted">← 카드 관리</button>${filters()}<div id="catalog-grid" class="catalog-grid"></div>`;
+  const render = (): void => {
+    const result = filteredCards();
+    const grid = view.querySelector('#catalog-grid'); if (grid) grid.innerHTML = result.map(card => cardMarkup(card, false)).join('') || '<p>검색 결과가 없습니다.</p>';
+    const count = view.querySelector('#filtered-count'); if (count) count.textContent = `${result.length} / ${pokemonCards.length}종`;
+  };
+  bindFilters(render); bindButton('catalog-back', cardsHub); render();
+}
+function editDeck(deck: Deck): void {
+  prepare('cards');
+  view.innerHTML = heading('DECK EDITOR', '덱 편성', '카드의 +로 추가하고, 편성 목록의 −로 제거하세요. 각 카드 최대 3장입니다.') + `<div class="editor-toolbar"><label>덱 이름<input id="deck-name" maxlength="40" value="${esc(deck.name)}"></label><div id="deck-validity" role="status"></div><button id="finish-deck" class="primary">편집 완료</button></div>${filters()}<div class="editor-layout"><div id="catalog-grid" class="catalog-grid"></div><aside class="deck-contents"><h2>편성 목록 <small id="deck-count"></small></h2><div id="selected-cards"></div></aside></div>`;
+  const render = (): void => {
+    const counts = countCards(deck.cardIds); const result = filteredCards();
+    const grid = view.querySelector('#catalog-grid'); if (grid) grid.innerHTML = result.map(card => cardMarkup(card, true, counts.get(card.id) ?? 0)).join('') || '<p>검색 결과가 없습니다.</p>';
+    const selected = view.querySelector('#selected-cards');
+    if (selected) selected.innerHTML = [...counts].map(([id,count]) => { const card = findPokemonCard(id); return `<div class="selected-row"><span>${esc(card?.nameKo ?? id)}</span><b>×${count}</b><button data-remove="${id}" aria-label="${esc(card?.nameKo ?? id)} 한 장 제거">−</button></div>`; }).join('') || '<p class="subtle">아직 편성한 카드가 없습니다.</p>';
+    const count = view.querySelector('#deck-count'); if (count) count.textContent = `${deck.cardIds.length} / 40`;
+    const errors = validateDeck(deck, collection);
+    const validity = view.querySelector('#deck-validity'); if (validity) { validity.className = errors.length ? 'warning' : 'ready-text'; validity.textContent = errors.length ? `${deck.cardIds.length} / 40장 · 편집 완료 가능 / 전투 불가` : '40 / 40장 · 전투 사용 가능'; }
+    const filtered = view.querySelector('#filtered-count'); if (filtered) filtered.textContent = `${result.length}종`;
+  };
+  // 목록을 갱신해도 검색창 포커스와 스크롤을 유지하도록 입력 이벤트는 상위에 한 번만 바인딩합니다.
+  view.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return;
+    const add = event.target.closest<HTMLButtonElement>('[data-add]');
+    const remove = event.target.closest<HTMLButtonElement>('[data-remove]');
+    if (add?.dataset.add) { addDeckCard(deck, add.dataset.add, collection); render(); }
+    if (remove?.dataset.remove) { removeDeckCard(deck, remove.dataset.remove); render(); }
+  }, { signal: pageEvents.signal });
+  const name = view.querySelector<HTMLInputElement>('#deck-name');
+  name?.addEventListener('input', () => { deck.name = name.value.trim() || '이름 없는 덱'; }, { signal: pageEvents.signal });
+  bindButton('finish-deck', () => deckList(false)); bindFilters(render); render();
+}
+async function enterBattle(deck: Deck): Promise<void> {
+  if (validateDeck(deck, collection).length) { deckList(true); return; }
+  prepare('battle'); const version = navigationVersion;
+  view.innerHTML = '<div class="empty-state"><h2>전투 준비 중…</h2></div>';
+  try {
+    const { mountBattle } = await import('./ui/battle-screen');
+    if (version !== navigationVersion) return;
+    app.classList.add('is-battle');
+    leaveBattle = mountBattle(view, deck, collection, () => deckList(true));
+  } catch (error) {
+    if (version !== navigationVersion) return;
+    app.classList.remove('is-battle');
+    view.innerHTML = `<div class="empty-state"><h2>전투에 입장하지 못했습니다.</h2><p>${esc(error instanceof Error ? error.message : '알 수 없는 오류')}</p><button id="load-back">덱 선택으로</button></div>`;
+    bindButton('load-back', () => deckList(true));
   }
-  refresh();
-}, refresh);
-
-// SVG는 자체 제작한 임시 표식입니다. 공식 이미지/네트워크 의존성 없이 동작합니다.
-function portrait(id: string, tint: string): string {
-  const extra = id === 'pikachu'
-    ? '<path d="M35 45L27 6 48 36M64 42L80 7 72 49" fill="currentColor" stroke="#1d292c" stroke-width="3"/><path d="M78 72L95 54 88 48 103 30" fill="none" stroke="currentColor" stroke-width="9"/>'
-    : id === 'bulbasaur' ? '<path d="M18 61Q12 24 51 8Q87 20 83 59" fill="#438164"/><path d="M51 8L48 56" stroke="#80b58a" stroke-width="3"/>'
-    : id === 'charmander' ? '<path d="M74 83Q101 74 90 57" fill="none" stroke="currentColor" stroke-width="12"/><path d="M84 59L89 30 101 57 94 67Z" fill="#f6c25f"/>'
-    : '<ellipse cx="66" cy="65" rx="30" ry="26" fill="#a08d6b" stroke="#e5d5aa" stroke-width="4"/>';
-  return `<svg viewBox="0 0 112 104" aria-hidden="true" style="color:${tint}">${extra}<ellipse cx="53" cy="79" rx="25" ry="20" fill="currentColor"/><circle cx="51" cy="53" r="26" fill="currentColor"/><circle cx="41" cy="50" r="3" fill="#1d292c"/><circle cx="62" cy="50" r="3" fill="#1d292c"/><path d="M47 61Q52 65 57 61" fill="none" stroke="#1d292c" stroke-width="2"/>${id === 'pikachu' ? '<circle cx="32" cy="60" r="5" fill="#d67e65"/><circle cx="71" cy="60" r="5" fill="#d67e65"/>' : ''}</svg>`;
 }
-for (const pokemon of roster) {
-  const button = document.createElement('button');
-  button.className = 'pokemon-card';
-  button.style.setProperty('--pokemon-color', pokemon.color);
-  button.setAttribute('aria-label', `${pokemon.name}, ${pokemon.role}, 코스트 ${pokemon.cost}`);
-  button.innerHTML = `<div class="card-top"><span>${pokemon.element}</span><strong>${pokemon.cost}<small> DP</small></strong></div><div class="portrait">${portrait(pokemon.id, pokemon.color)}</div><div class="card-name"><strong>${pokemon.name}</strong><span>${pokemon.role}</span></div><span class="card-state">선택 가능</span>`;
-  element('roster').append(button); cards.set(pokemon.id, button);
-}
-
-function refresh(): void {
-  if ((battle.status === 'won' || battle.status === 'lost') && placementState.active) {
-    placement?.cancel('전투가 종료되어 배치 예약을 취소했습니다.');
-  }
-  placement?.render();
-  // 상태가 변했을 때만 DOM을 갱신해 Phaser의 매 프레임 렌더링과 비용을 분리합니다.
-  const key = [battle.status, Math.floor(battle.cost), battle.life, battle.defeated, battle.leaked,
-    Math.floor(battle.elapsed), battle.units.map(unit => `${unit.id}:${Math.ceil(unit.hp)}`).join(','),
-    scene.selectedPokemon?.id, scene.selectedUnit, scene.paused, scene.speed, placementState.phase, placementState.direction].join('|');
-  if (key === lastUi) return;
-  lastUi = key;
-  element('life').textContent = String(battle.life);
-  element('enemies').textContent = `${battle.defeated + battle.leaked} / ${stage.enemy.count}`;
-  element('enemies').title = `격파 ${battle.defeated} · 통과 ${battle.leaked}`;
-  element('time').textContent = `${String(Math.floor(battle.elapsed / 60)).padStart(2, '0')}:${String(Math.floor(battle.elapsed % 60)).padStart(2, '0')}`;
-  element('cost').textContent = String(Math.floor(battle.cost));
-  element('slots').textContent = `${battle.units.length} / ${stage.deployLimit}`;
-  element('speed').textContent = placementState.active ? '0.1×' : `${scene.speed}×`;
-  element<HTMLButtonElement>('speed').disabled = placementState.active;
-  element('pause').textContent = scene.paused ? '계속 진행' : '일시정지';
-  element<HTMLButtonElement>('pause').disabled = battle.status !== 'running';
-  const deployed = battle.units.find(unit => unit.id === scene.selectedUnit);
-  const selection = scene.selectedPokemon ?? deployed?.pokemon;
-  element('selection-name').textContent = selection?.name ?? '포켓몬을 선택하세요';
-  element('selection-detail').textContent = selection
-    ? `${selection.terrain === 'high' ? '높은 타일' : '지상 타일'} · 공격 ${selection.attack} / ${selection.interval}초 · 전방 ${selection.range}칸 · 체력 ${deployed ? Math.ceil(deployed.hp) : selection.hp}${deployed ? ` / ${selection.hp}` : ''}`
-    : '높은 타일에는 원거리, 지상에는 저지 유닛을 배치할 수 있습니다.';
-  element('retreat').hidden = !deployed || battle.status === 'won' || battle.status === 'lost';
-  document.querySelectorAll<HTMLButtonElement>('[data-direction]').forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset.direction === placementState.direction));
-    button.disabled = placementState.phase !== 'direction';
-  });
-  for (const pokemon of roster) {
-    const card = cards.get(pokemon.id);
-    if (!card) continue;
-    const isDeployed = battle.units.some(unit => unit.pokemon.id === pokemon.id);
-    card.disabled = isDeployed || battle.cost < pokemon.cost || battle.status === 'won' || battle.status === 'lost';
-    card.setAttribute('aria-pressed', String(scene.selectedPokemon?.id === pokemon.id));
-    const label = card.querySelector('.card-state');
-    if (label) label.textContent = isDeployed ? '배치 중' : battle.cost < pokemon.cost ? '코스트 부족' : '선택 가능';
-  }
-  const overlay = element('battle-overlay');
-  overlay.hidden = battle.status === 'running';
-  overlay.classList.toggle('ready', battle.status === 'ready');
-  const won = battle.status === 'won';
-  element('overlay-tag').textContent = battle.status === 'ready' ? 'OPERATION READY' : won ? 'MISSION COMPLETE' : 'MISSION FAILED';
-  element('overlay-title').textContent = battle.status === 'ready' ? '방어선을 구축하세요' : won ? '작전 성공' : '방어선 돌파';
-  element('overlay-description').textContent = battle.status === 'ready' ? '포켓몬을 타일로 드래그한 뒤 방향을 끌어 지정하세요.' : `격파 ${battle.defeated} · 통과 ${battle.leaked} · 남은 방어 수치 ${battle.life}`;
-  element('battle-overlay').classList.toggle('placement-hidden', placementState.active);
-  element('start').textContent = battle.status === 'ready' ? '작전 시작 →' : '다시 도전 →';
-}
-function reset(): void {
-  placement?.cancel('');
-  battle = new Battle(stage, roster); scene.clearBattle(); lastUi = '';
-  status.textContent = '초기 상태로 돌아왔습니다. 포켓몬을 배치하고 작전을 시작하세요.';
-  refresh();
-}
-element('start').addEventListener('click', () => {
-  if (battle.status !== 'ready') reset();
-  else { battle.start(); status.textContent = '작전 진행 중 · 배치된 유닛을 선택하면 공격 범위를 확인할 수 있습니다.'; refresh(); }
-});
-element('pause').addEventListener('click', () => { scene.paused = !scene.paused; refresh(); });
-element('speed').addEventListener('click', () => { scene.speed = scene.speed === 1 ? 2 : 1; refresh(); });
-element('restart').addEventListener('click', reset);
-element('retreat').addEventListener('click', () => {
-  if (scene.selectedUnit !== null) battle.retreat(scene.selectedUnit);
-  scene.selectedUnit = null; status.textContent = '철수했습니다. 코스트는 반환되지 않습니다.'; refresh();
-});
-element('cancel').addEventListener('click', () => { placement?.cancel(); scene.selectedUnit = null; refresh(); });
-document.querySelectorAll<HTMLButtonElement>('[data-direction]').forEach(button => button.addEventListener('click', () => {
-  const direction = button.dataset.direction;
-  if (direction === 'east' || direction === 'west' || direction === 'south' || direction === 'north') placement?.confirmDirection(direction satisfies Direction);
-  refresh();
+document.querySelectorAll<HTMLButtonElement>('[data-page]').forEach(button => button.addEventListener('click', () => {
+  if (button.dataset.page === 'home') home();
+  if (button.dataset.page === 'cards') cardsHub();
+  if (button.dataset.page === 'battle') deckList(true);
+  if (button.dataset.page === 'gacha') gacha();
 }));
-
-const game = new Phaser.Game({
-  type: Phaser.AUTO, parent: 'game', backgroundColor: '#18232c',
-  // Canvas는 가용 공간 전체를 사용하고, 전장의 비율 유지는 Scene의 카메라가 담당합니다.
-  scale: { mode: Phaser.Scale.RESIZE, width: 1200, height: 600 },
-  scene: [scene],
-});
-const unbindDisplay = bindDisplay(game, element('game'), element<HTMLButtonElement>('fullscreen'), status);
-placement = bindPlacement(placementState, scene, () => battle, roster, cards, {
-  field: element('battlefield'), overlay: element('placement-overlay'), compass: element('placement-compass'),
-  cancel: element<HTMLButtonElement>('placement-cancel'), ghost: element('placement-ghost'),
-  hint: element('placement-hint'), status,
-}, refresh);
-if (import.meta.hot) import.meta.hot.dispose(() => { placement?.dispose(); unbindDisplay(); game.destroy(true); });
-
+home();
+if (import.meta.hot) import.meta.hot.dispose(() => { pageEvents.abort(); leaveBattle?.(); });

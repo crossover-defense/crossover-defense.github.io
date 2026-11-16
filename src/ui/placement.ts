@@ -13,11 +13,12 @@ export interface PlacementController {
   render(): void;
   dispose(): void;
 }
+export interface PlacementChoice { readonly id: string; readonly pokemon: Pokemon }
 
 /** HTML 카드와 Phaser 전장을 Pointer Events로 연결합니다. 마우스/터치 입력 경로를 공유합니다. */
 export function bindPlacement(state: PlacementState, scene: BattleScene, getBattle: () => Battle,
-  roster: readonly Pokemon[], cards: ReadonlyMap<string, HTMLButtonElement>, ui: PlacementElements,
-  onChange: () => void): PlacementController {
+  choices: readonly PlacementChoice[], cards: ReadonlyMap<string, HTMLButtonElement>, ui: PlacementElements,
+  onChange: () => void, onDeploy: (instanceId: string, x: number, y: number, direction: Direction) => string | null): PlacementController {
   const events = new AbortController();
   const options = { signal: events.signal };
   let pointer: { id: number; target: HTMLElement; kind: 'position' | 'direction' } | null = null;
@@ -41,9 +42,11 @@ export function bindPlacement(state: PlacementState, scene: BattleScene, getBatt
     if (message) ui.status.textContent = message;
     onChange();
   }
-  function begin(pokemon: Pokemon): void {
-    state.begin(pokemon.id); scene.selectedPokemon = pokemon; scene.selectedUnit = null;
-    ui.ghost.innerHTML = `${cards.get(pokemon.id)?.querySelector('svg')?.outerHTML ?? ''}<strong>${pokemon.name}</strong>`;
+  function begin(choice: PlacementChoice): void {
+    const pokemon = choice.pokemon;
+    // 같은 종의 카드도 손패 인스턴스 ID로 구분해 선택한 한 장만 사용합니다.
+    state.begin(choice.id); scene.selectedPokemon = pokemon; scene.selectedUnit = null;
+    ui.ghost.innerHTML = `${cards.get(choice.id)?.querySelector('svg')?.outerHTML ?? ''}<strong>${pokemon.name}</strong>`;
     ui.status.textContent = `${pokemon.name}을 배치할 타일까지 끌어 놓으세요. 초록 타일에 배치할 수 있습니다.`;
     ui.field.classList.add('placing'); syncPreview(); onChange();
   }
@@ -60,7 +63,7 @@ export function bindPlacement(state: PlacementState, scene: BattleScene, getBatt
     const intent = state.intent();
     if (!intent) return;
     // 슬로모션 중에도 전투는 진행됩니다. 최종 확정 시 배치 조건을 다시 검사합니다.
-    const error = getBattle().deploy(intent.pokemonId, intent.tile.x, intent.tile.y, intent.direction);
+    const error = onDeploy(intent.pokemonId, intent.tile.x, intent.tile.y, intent.direction);
     if (error) { cancel(error); return; }
     scene.selectedUnit = getBattle().units.at(-1)?.id ?? null;
     cancel('배치 완료 · 유닛을 누르면 공격 범위 확인과 철수가 가능합니다.');
@@ -89,19 +92,19 @@ export function bindPlacement(state: PlacementState, scene: BattleScene, getBatt
     const names = { east: '오른쪽', west: '왼쪽', north: '위쪽', south: '아래쪽' };
     ui.hint.textContent = state.direction ? `${names[state.direction]} · 놓으면 배치` : '중앙에서 방향으로 드래그';
   }
-  for (const pokemon of roster) {
-    const card = cards.get(pokemon.id);
+  for (const choice of choices) {
+    const card = cards.get(choice.id);
     if (!card) continue;
     card.addEventListener('pointerdown', event => {
       if (!event.isPrimary || event.button !== 0 || card.disabled || pointer) return;
-      event.preventDefault(); cancel(''); begin(pokemon);
+      event.preventDefault(); cancel(''); begin(choice);
       lastPosition = { x: event.clientX, y: event.clientY };
       pointer = { id: event.pointerId, target: card, kind: 'position' };
       card.setPointerCapture(event.pointerId); render();
     }, options);
     card.addEventListener('click', event => {
       // 키보드/보조기술로도 카드 → 타일 선택 → 방향 버튼 순서로 배치할 수 있습니다.
-      if (event.detail === 0 && !card.disabled) { cancel(''); begin(pokemon); }
+      if (event.detail === 0 && !card.disabled) { cancel(''); begin(choice); }
     }, options);
     card.addEventListener('dragstart', event => event.preventDefault(), options);
     card.addEventListener('lostpointercapture', event => { if (pointer?.id === event.pointerId) cancel(); }, options);

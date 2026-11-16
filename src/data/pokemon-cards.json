@@ -1,0 +1,2166 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "repository": "https://github.com/PokeAPI/pokeapi",
+    "revision": "e4f981e5cb03c1fe33d436b1ee8e1197fbb0af84",
+    "directory": "data/v2/csv",
+    "typingPolicy": "current-default-form",
+    "speciesPolicy": "generation-i-001-151"
+  },
+  "types": [
+    {
+      "id": "normal",
+      "nameKo": "노말"
+    },
+    {
+      "id": "fighting",
+      "nameKo": "격투"
+    },
+    {
+      "id": "flying",
+      "nameKo": "비행"
+    },
+    {
+      "id": "poison",
+      "nameKo": "독"
+    },
+    {
+      "id": "ground",
+      "nameKo": "땅"
+    },
+    {
+      "id": "rock",
+      "nameKo": "바위"
+    },
+    {
+      "id": "bug",
+      "nameKo": "벌레"
+    },
+    {
+      "id": "ghost",
+      "nameKo": "고스트"
+    },
+    {
+      "id": "steel",
+      "nameKo": "강철"
+    },
+    {
+      "id": "fire",
+      "nameKo": "불꽃"
+    },
+    {
+      "id": "water",
+      "nameKo": "물"
+    },
+    {
+      "id": "grass",
+      "nameKo": "풀"
+    },
+    {
+      "id": "electric",
+      "nameKo": "전기"
+    },
+    {
+      "id": "psychic",
+      "nameKo": "에스퍼"
+    },
+    {
+      "id": "ice",
+      "nameKo": "얼음"
+    },
+    {
+      "id": "dragon",
+      "nameKo": "드래곤"
+    },
+    {
+      "id": "dark",
+      "nameKo": "악"
+    },
+    {
+      "id": "fairy",
+      "nameKo": "페어리"
+    }
+  ],
+  "prototypeProfiles": {
+    "electric-ranged": {
+      "role": "원거리",
+      "color": "#f5cc55",
+      "terrain": "high",
+      "cost": 12,
+      "hp": 400,
+      "attack": 115,
+      "interval": 1.1,
+      "range": 3,
+      "width": 1,
+      "block": 0
+    },
+    "grass-blocker": {
+      "role": "지상 · 저지 2",
+      "color": "#8ccaa1",
+      "terrain": "ground",
+      "cost": 10,
+      "hp": 950,
+      "attack": 65,
+      "interval": 1.3,
+      "range": 1,
+      "width": 0,
+      "block": 2
+    },
+    "fire-ranged": {
+      "role": "원거리",
+      "color": "#ee9c70",
+      "terrain": "high",
+      "cost": 14,
+      "hp": 400,
+      "attack": 155,
+      "interval": 1.5,
+      "range": 3,
+      "width": 1,
+      "block": 0
+    },
+    "water-defender": {
+      "role": "지상 · 저지 3",
+      "color": "#85c7e7",
+      "terrain": "ground",
+      "cost": 12,
+      "hp": 1400,
+      "attack": 50,
+      "interval": 1.4,
+      "range": 1,
+      "width": 0,
+      "block": 3
+    }
+  },
+  "cards": [
+    {
+      "id": "pokemon-001",
+      "kind": "unit",
+      "dexNumber": 1,
+      "generation": 1,
+      "nameKo": "이상해씨",
+      "nameEn": "Bulbasaur",
+      "unitId": "bulbasaur",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-002",
+      "kind": "unit",
+      "dexNumber": 2,
+      "generation": 1,
+      "nameKo": "이상해풀",
+      "nameEn": "Ivysaur",
+      "unitId": "ivysaur",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-003",
+      "kind": "unit",
+      "dexNumber": 3,
+      "generation": 1,
+      "nameKo": "이상해꽃",
+      "nameEn": "Venusaur",
+      "unitId": "venusaur",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-004",
+      "kind": "unit",
+      "dexNumber": 4,
+      "generation": 1,
+      "nameKo": "파이리",
+      "nameEn": "Charmander",
+      "unitId": "charmander",
+      "types": [
+        "fire"
+      ],
+      "prototypeProfile": "fire-ranged"
+    },
+    {
+      "id": "pokemon-005",
+      "kind": "unit",
+      "dexNumber": 5,
+      "generation": 1,
+      "nameKo": "리자드",
+      "nameEn": "Charmeleon",
+      "unitId": "charmeleon",
+      "types": [
+        "fire"
+      ],
+      "prototypeProfile": "fire-ranged"
+    },
+    {
+      "id": "pokemon-006",
+      "kind": "unit",
+      "dexNumber": 6,
+      "generation": 1,
+      "nameKo": "리자몽",
+      "nameEn": "Charizard",
+      "unitId": "charizard",
+      "types": [
+        "fire",
+        "flying"
+      ],
+      "prototypeProfile": "fire-ranged"
+    },
+    {
+      "id": "pokemon-007",
+      "kind": "unit",
+      "dexNumber": 7,
+      "generation": 1,
+      "nameKo": "꼬부기",
+      "nameEn": "Squirtle",
+      "unitId": "squirtle",
+      "types": [
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-008",
+      "kind": "unit",
+      "dexNumber": 8,
+      "generation": 1,
+      "nameKo": "어니부기",
+      "nameEn": "Wartortle",
+      "unitId": "wartortle",
+      "types": [
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-009",
+      "kind": "unit",
+      "dexNumber": 9,
+      "generation": 1,
+      "nameKo": "거북왕",
+      "nameEn": "Blastoise",
+      "unitId": "blastoise",
+      "types": [
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-010",
+      "kind": "unit",
+      "dexNumber": 10,
+      "generation": 1,
+      "nameKo": "캐터피",
+      "nameEn": "Caterpie",
+      "unitId": "caterpie",
+      "types": [
+        "bug"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-011",
+      "kind": "unit",
+      "dexNumber": 11,
+      "generation": 1,
+      "nameKo": "단데기",
+      "nameEn": "Metapod",
+      "unitId": "metapod",
+      "types": [
+        "bug"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-012",
+      "kind": "unit",
+      "dexNumber": 12,
+      "generation": 1,
+      "nameKo": "버터플",
+      "nameEn": "Butterfree",
+      "unitId": "butterfree",
+      "types": [
+        "bug",
+        "flying"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-013",
+      "kind": "unit",
+      "dexNumber": 13,
+      "generation": 1,
+      "nameKo": "뿔충이",
+      "nameEn": "Weedle",
+      "unitId": "weedle",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-014",
+      "kind": "unit",
+      "dexNumber": 14,
+      "generation": 1,
+      "nameKo": "딱충이",
+      "nameEn": "Kakuna",
+      "unitId": "kakuna",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-015",
+      "kind": "unit",
+      "dexNumber": 15,
+      "generation": 1,
+      "nameKo": "독침붕",
+      "nameEn": "Beedrill",
+      "unitId": "beedrill",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-016",
+      "kind": "unit",
+      "dexNumber": 16,
+      "generation": 1,
+      "nameKo": "구구",
+      "nameEn": "Pidgey",
+      "unitId": "pidgey",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-017",
+      "kind": "unit",
+      "dexNumber": 17,
+      "generation": 1,
+      "nameKo": "피죤",
+      "nameEn": "Pidgeotto",
+      "unitId": "pidgeotto",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-018",
+      "kind": "unit",
+      "dexNumber": 18,
+      "generation": 1,
+      "nameKo": "피죤투",
+      "nameEn": "Pidgeot",
+      "unitId": "pidgeot",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-019",
+      "kind": "unit",
+      "dexNumber": 19,
+      "generation": 1,
+      "nameKo": "꼬렛",
+      "nameEn": "Rattata",
+      "unitId": "rattata",
+      "types": [
+        "normal"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-020",
+      "kind": "unit",
+      "dexNumber": 20,
+      "generation": 1,
+      "nameKo": "레트라",
+      "nameEn": "Raticate",
+      "unitId": "raticate",
+      "types": [
+        "normal"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-021",
+      "kind": "unit",
+      "dexNumber": 21,
+      "generation": 1,
+      "nameKo": "깨비참",
+      "nameEn": "Spearow",
+      "unitId": "spearow",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-022",
+      "kind": "unit",
+      "dexNumber": 22,
+      "generation": 1,
+      "nameKo": "깨비드릴조",
+      "nameEn": "Fearow",
+      "unitId": "fearow",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-023",
+      "kind": "unit",
+      "dexNumber": 23,
+      "generation": 1,
+      "nameKo": "아보",
+      "nameEn": "Ekans",
+      "unitId": "ekans",
+      "types": [
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-024",
+      "kind": "unit",
+      "dexNumber": 24,
+      "generation": 1,
+      "nameKo": "아보크",
+      "nameEn": "Arbok",
+      "unitId": "arbok",
+      "types": [
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-025",
+      "kind": "unit",
+      "dexNumber": 25,
+      "generation": 1,
+      "nameKo": "피카츄",
+      "nameEn": "Pikachu",
+      "unitId": "pikachu",
+      "types": [
+        "electric"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-026",
+      "kind": "unit",
+      "dexNumber": 26,
+      "generation": 1,
+      "nameKo": "라이츄",
+      "nameEn": "Raichu",
+      "unitId": "raichu",
+      "types": [
+        "electric"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-027",
+      "kind": "unit",
+      "dexNumber": 27,
+      "generation": 1,
+      "nameKo": "모래두지",
+      "nameEn": "Sandshrew",
+      "unitId": "sandshrew",
+      "types": [
+        "ground"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-028",
+      "kind": "unit",
+      "dexNumber": 28,
+      "generation": 1,
+      "nameKo": "고지",
+      "nameEn": "Sandslash",
+      "unitId": "sandslash",
+      "types": [
+        "ground"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-029",
+      "kind": "unit",
+      "dexNumber": 29,
+      "generation": 1,
+      "nameKo": "니드런♀",
+      "nameEn": "Nidoran♀",
+      "unitId": "nidoran-f",
+      "types": [
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-030",
+      "kind": "unit",
+      "dexNumber": 30,
+      "generation": 1,
+      "nameKo": "니드리나",
+      "nameEn": "Nidorina",
+      "unitId": "nidorina",
+      "types": [
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-031",
+      "kind": "unit",
+      "dexNumber": 31,
+      "generation": 1,
+      "nameKo": "니드퀸",
+      "nameEn": "Nidoqueen",
+      "unitId": "nidoqueen",
+      "types": [
+        "poison",
+        "ground"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-032",
+      "kind": "unit",
+      "dexNumber": 32,
+      "generation": 1,
+      "nameKo": "니드런♂",
+      "nameEn": "Nidoran♂",
+      "unitId": "nidoran-m",
+      "types": [
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-033",
+      "kind": "unit",
+      "dexNumber": 33,
+      "generation": 1,
+      "nameKo": "니드리노",
+      "nameEn": "Nidorino",
+      "unitId": "nidorino",
+      "types": [
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-034",
+      "kind": "unit",
+      "dexNumber": 34,
+      "generation": 1,
+      "nameKo": "니드킹",
+      "nameEn": "Nidoking",
+      "unitId": "nidoking",
+      "types": [
+        "poison",
+        "ground"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-035",
+      "kind": "unit",
+      "dexNumber": 35,
+      "generation": 1,
+      "nameKo": "삐삐",
+      "nameEn": "Clefairy",
+      "unitId": "clefairy",
+      "types": [
+        "fairy"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-036",
+      "kind": "unit",
+      "dexNumber": 36,
+      "generation": 1,
+      "nameKo": "픽시",
+      "nameEn": "Clefable",
+      "unitId": "clefable",
+      "types": [
+        "fairy"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-037",
+      "kind": "unit",
+      "dexNumber": 37,
+      "generation": 1,
+      "nameKo": "식스테일",
+      "nameEn": "Vulpix",
+      "unitId": "vulpix",
+      "types": [
+        "fire"
+      ],
+      "prototypeProfile": "fire-ranged"
+    },
+    {
+      "id": "pokemon-038",
+      "kind": "unit",
+      "dexNumber": 38,
+      "generation": 1,
+      "nameKo": "나인테일",
+      "nameEn": "Ninetales",
+      "unitId": "ninetales",
+      "types": [
+        "fire"
+      ],
+      "prototypeProfile": "fire-ranged"
+    },
+    {
+      "id": "pokemon-039",
+      "kind": "unit",
+      "dexNumber": 39,
+      "generation": 1,
+      "nameKo": "푸린",
+      "nameEn": "Jigglypuff",
+      "unitId": "jigglypuff",
+      "types": [
+        "normal",
+        "fairy"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-040",
+      "kind": "unit",
+      "dexNumber": 40,
+      "generation": 1,
+      "nameKo": "푸크린",
+      "nameEn": "Wigglytuff",
+      "unitId": "wigglytuff",
+      "types": [
+        "normal",
+        "fairy"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-041",
+      "kind": "unit",
+      "dexNumber": 41,
+      "generation": 1,
+      "nameKo": "주뱃",
+      "nameEn": "Zubat",
+      "unitId": "zubat",
+      "types": [
+        "poison",
+        "flying"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-042",
+      "kind": "unit",
+      "dexNumber": 42,
+      "generation": 1,
+      "nameKo": "골뱃",
+      "nameEn": "Golbat",
+      "unitId": "golbat",
+      "types": [
+        "poison",
+        "flying"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-043",
+      "kind": "unit",
+      "dexNumber": 43,
+      "generation": 1,
+      "nameKo": "뚜벅쵸",
+      "nameEn": "Oddish",
+      "unitId": "oddish",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-044",
+      "kind": "unit",
+      "dexNumber": 44,
+      "generation": 1,
+      "nameKo": "냄새꼬",
+      "nameEn": "Gloom",
+      "unitId": "gloom",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-045",
+      "kind": "unit",
+      "dexNumber": 45,
+      "generation": 1,
+      "nameKo": "라플레시아",
+      "nameEn": "Vileplume",
+      "unitId": "vileplume",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-046",
+      "kind": "unit",
+      "dexNumber": 46,
+      "generation": 1,
+      "nameKo": "파라스",
+      "nameEn": "Paras",
+      "unitId": "paras",
+      "types": [
+        "bug",
+        "grass"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-047",
+      "kind": "unit",
+      "dexNumber": 47,
+      "generation": 1,
+      "nameKo": "파라섹트",
+      "nameEn": "Parasect",
+      "unitId": "parasect",
+      "types": [
+        "bug",
+        "grass"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-048",
+      "kind": "unit",
+      "dexNumber": 48,
+      "generation": 1,
+      "nameKo": "콘팡",
+      "nameEn": "Venonat",
+      "unitId": "venonat",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-049",
+      "kind": "unit",
+      "dexNumber": 49,
+      "generation": 1,
+      "nameKo": "도나리",
+      "nameEn": "Venomoth",
+      "unitId": "venomoth",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-050",
+      "kind": "unit",
+      "dexNumber": 50,
+      "generation": 1,
+      "nameKo": "디그다",
+      "nameEn": "Diglett",
+      "unitId": "diglett",
+      "types": [
+        "ground"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-051",
+      "kind": "unit",
+      "dexNumber": 51,
+      "generation": 1,
+      "nameKo": "닥트리오",
+      "nameEn": "Dugtrio",
+      "unitId": "dugtrio",
+      "types": [
+        "ground"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-052",
+      "kind": "unit",
+      "dexNumber": 52,
+      "generation": 1,
+      "nameKo": "나옹",
+      "nameEn": "Meowth",
+      "unitId": "meowth",
+      "types": [
+        "normal"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-053",
+      "kind": "unit",
+      "dexNumber": 53,
+      "generation": 1,
+      "nameKo": "페르시온",
+      "nameEn": "Persian",
+      "unitId": "persian",
+      "types": [
+        "normal"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-054",
+      "kind": "unit",
+      "dexNumber": 54,
+      "generation": 1,
+      "nameKo": "고라파덕",
+      "nameEn": "Psyduck",
+      "unitId": "psyduck",
+      "types": [
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-055",
+      "kind": "unit",
+      "dexNumber": 55,
+      "generation": 1,
+      "nameKo": "골덕",
+      "nameEn": "Golduck",
+      "unitId": "golduck",
+      "types": [
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-056",
+      "kind": "unit",
+      "dexNumber": 56,
+      "generation": 1,
+      "nameKo": "망키",
+      "nameEn": "Mankey",
+      "unitId": "mankey",
+      "types": [
+        "fighting"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-057",
+      "kind": "unit",
+      "dexNumber": 57,
+      "generation": 1,
+      "nameKo": "성원숭",
+      "nameEn": "Primeape",
+      "unitId": "primeape",
+      "types": [
+        "fighting"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-058",
+      "kind": "unit",
+      "dexNumber": 58,
+      "generation": 1,
+      "nameKo": "가디",
+      "nameEn": "Growlithe",
+      "unitId": "growlithe",
+      "types": [
+        "fire"
+      ],
+      "prototypeProfile": "fire-ranged"
+    },
+    {
+      "id": "pokemon-059",
+      "kind": "unit",
+      "dexNumber": 59,
+      "generation": 1,
+      "nameKo": "윈디",
+      "nameEn": "Arcanine",
+      "unitId": "arcanine",
+      "types": [
+        "fire"
+      ],
+      "prototypeProfile": "fire-ranged"
+    },
+    {
+      "id": "pokemon-060",
+      "kind": "unit",
+      "dexNumber": 60,
+      "generation": 1,
+      "nameKo": "발챙이",
+      "nameEn": "Poliwag",
+      "unitId": "poliwag",
+      "types": [
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-061",
+      "kind": "unit",
+      "dexNumber": 61,
+      "generation": 1,
+      "nameKo": "슈륙챙이",
+      "nameEn": "Poliwhirl",
+      "unitId": "poliwhirl",
+      "types": [
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-062",
+      "kind": "unit",
+      "dexNumber": 62,
+      "generation": 1,
+      "nameKo": "강챙이",
+      "nameEn": "Poliwrath",
+      "unitId": "poliwrath",
+      "types": [
+        "water",
+        "fighting"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-063",
+      "kind": "unit",
+      "dexNumber": 63,
+      "generation": 1,
+      "nameKo": "캐이시",
+      "nameEn": "Abra",
+      "unitId": "abra",
+      "types": [
+        "psychic"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-064",
+      "kind": "unit",
+      "dexNumber": 64,
+      "generation": 1,
+      "nameKo": "윤겔라",
+      "nameEn": "Kadabra",
+      "unitId": "kadabra",
+      "types": [
+        "psychic"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-065",
+      "kind": "unit",
+      "dexNumber": 65,
+      "generation": 1,
+      "nameKo": "후딘",
+      "nameEn": "Alakazam",
+      "unitId": "alakazam",
+      "types": [
+        "psychic"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-066",
+      "kind": "unit",
+      "dexNumber": 66,
+      "generation": 1,
+      "nameKo": "알통몬",
+      "nameEn": "Machop",
+      "unitId": "machop",
+      "types": [
+        "fighting"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-067",
+      "kind": "unit",
+      "dexNumber": 67,
+      "generation": 1,
+      "nameKo": "근육몬",
+      "nameEn": "Machoke",
+      "unitId": "machoke",
+      "types": [
+        "fighting"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-068",
+      "kind": "unit",
+      "dexNumber": 68,
+      "generation": 1,
+      "nameKo": "괴력몬",
+      "nameEn": "Machamp",
+      "unitId": "machamp",
+      "types": [
+        "fighting"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-069",
+      "kind": "unit",
+      "dexNumber": 69,
+      "generation": 1,
+      "nameKo": "모다피",
+      "nameEn": "Bellsprout",
+      "unitId": "bellsprout",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-070",
+      "kind": "unit",
+      "dexNumber": 70,
+      "generation": 1,
+      "nameKo": "우츠동",
+      "nameEn": "Weepinbell",
+      "unitId": "weepinbell",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-071",
+      "kind": "unit",
+      "dexNumber": 71,
+      "generation": 1,
+      "nameKo": "우츠보트",
+      "nameEn": "Victreebel",
+      "unitId": "victreebel",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-072",
+      "kind": "unit",
+      "dexNumber": 72,
+      "generation": 1,
+      "nameKo": "왕눈해",
+      "nameEn": "Tentacool",
+      "unitId": "tentacool",
+      "types": [
+        "water",
+        "poison"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-073",
+      "kind": "unit",
+      "dexNumber": 73,
+      "generation": 1,
+      "nameKo": "독파리",
+      "nameEn": "Tentacruel",
+      "unitId": "tentacruel",
+      "types": [
+        "water",
+        "poison"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-074",
+      "kind": "unit",
+      "dexNumber": 74,
+      "generation": 1,
+      "nameKo": "꼬마돌",
+      "nameEn": "Geodude",
+      "unitId": "geodude",
+      "types": [
+        "rock",
+        "ground"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-075",
+      "kind": "unit",
+      "dexNumber": 75,
+      "generation": 1,
+      "nameKo": "데구리",
+      "nameEn": "Graveler",
+      "unitId": "graveler",
+      "types": [
+        "rock",
+        "ground"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-076",
+      "kind": "unit",
+      "dexNumber": 76,
+      "generation": 1,
+      "nameKo": "딱구리",
+      "nameEn": "Golem",
+      "unitId": "golem",
+      "types": [
+        "rock",
+        "ground"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-077",
+      "kind": "unit",
+      "dexNumber": 77,
+      "generation": 1,
+      "nameKo": "포니타",
+      "nameEn": "Ponyta",
+      "unitId": "ponyta",
+      "types": [
+        "fire"
+      ],
+      "prototypeProfile": "fire-ranged"
+    },
+    {
+      "id": "pokemon-078",
+      "kind": "unit",
+      "dexNumber": 78,
+      "generation": 1,
+      "nameKo": "날쌩마",
+      "nameEn": "Rapidash",
+      "unitId": "rapidash",
+      "types": [
+        "fire"
+      ],
+      "prototypeProfile": "fire-ranged"
+    },
+    {
+      "id": "pokemon-079",
+      "kind": "unit",
+      "dexNumber": 79,
+      "generation": 1,
+      "nameKo": "야돈",
+      "nameEn": "Slowpoke",
+      "unitId": "slowpoke",
+      "types": [
+        "water",
+        "psychic"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-080",
+      "kind": "unit",
+      "dexNumber": 80,
+      "generation": 1,
+      "nameKo": "야도란",
+      "nameEn": "Slowbro",
+      "unitId": "slowbro",
+      "types": [
+        "water",
+        "psychic"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-081",
+      "kind": "unit",
+      "dexNumber": 81,
+      "generation": 1,
+      "nameKo": "코일",
+      "nameEn": "Magnemite",
+      "unitId": "magnemite",
+      "types": [
+        "electric",
+        "steel"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-082",
+      "kind": "unit",
+      "dexNumber": 82,
+      "generation": 1,
+      "nameKo": "레어코일",
+      "nameEn": "Magneton",
+      "unitId": "magneton",
+      "types": [
+        "electric",
+        "steel"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-083",
+      "kind": "unit",
+      "dexNumber": 83,
+      "generation": 1,
+      "nameKo": "파오리",
+      "nameEn": "Farfetch’d",
+      "unitId": "farfetchd",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-084",
+      "kind": "unit",
+      "dexNumber": 84,
+      "generation": 1,
+      "nameKo": "두두",
+      "nameEn": "Doduo",
+      "unitId": "doduo",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-085",
+      "kind": "unit",
+      "dexNumber": 85,
+      "generation": 1,
+      "nameKo": "두트리오",
+      "nameEn": "Dodrio",
+      "unitId": "dodrio",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-086",
+      "kind": "unit",
+      "dexNumber": 86,
+      "generation": 1,
+      "nameKo": "쥬쥬",
+      "nameEn": "Seel",
+      "unitId": "seel",
+      "types": [
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-087",
+      "kind": "unit",
+      "dexNumber": 87,
+      "generation": 1,
+      "nameKo": "쥬레곤",
+      "nameEn": "Dewgong",
+      "unitId": "dewgong",
+      "types": [
+        "water",
+        "ice"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-088",
+      "kind": "unit",
+      "dexNumber": 88,
+      "generation": 1,
+      "nameKo": "질퍽이",
+      "nameEn": "Grimer",
+      "unitId": "grimer",
+      "types": [
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-089",
+      "kind": "unit",
+      "dexNumber": 89,
+      "generation": 1,
+      "nameKo": "질뻐기",
+      "nameEn": "Muk",
+      "unitId": "muk",
+      "types": [
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-090",
+      "kind": "unit",
+      "dexNumber": 90,
+      "generation": 1,
+      "nameKo": "셀러",
+      "nameEn": "Shellder",
+      "unitId": "shellder",
+      "types": [
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-091",
+      "kind": "unit",
+      "dexNumber": 91,
+      "generation": 1,
+      "nameKo": "파르셀",
+      "nameEn": "Cloyster",
+      "unitId": "cloyster",
+      "types": [
+        "water",
+        "ice"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-092",
+      "kind": "unit",
+      "dexNumber": 92,
+      "generation": 1,
+      "nameKo": "고오스",
+      "nameEn": "Gastly",
+      "unitId": "gastly",
+      "types": [
+        "ghost",
+        "poison"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-093",
+      "kind": "unit",
+      "dexNumber": 93,
+      "generation": 1,
+      "nameKo": "고우스트",
+      "nameEn": "Haunter",
+      "unitId": "haunter",
+      "types": [
+        "ghost",
+        "poison"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-094",
+      "kind": "unit",
+      "dexNumber": 94,
+      "generation": 1,
+      "nameKo": "팬텀",
+      "nameEn": "Gengar",
+      "unitId": "gengar",
+      "types": [
+        "ghost",
+        "poison"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-095",
+      "kind": "unit",
+      "dexNumber": 95,
+      "generation": 1,
+      "nameKo": "롱스톤",
+      "nameEn": "Onix",
+      "unitId": "onix",
+      "types": [
+        "rock",
+        "ground"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-096",
+      "kind": "unit",
+      "dexNumber": 96,
+      "generation": 1,
+      "nameKo": "슬리프",
+      "nameEn": "Drowzee",
+      "unitId": "drowzee",
+      "types": [
+        "psychic"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-097",
+      "kind": "unit",
+      "dexNumber": 97,
+      "generation": 1,
+      "nameKo": "슬리퍼",
+      "nameEn": "Hypno",
+      "unitId": "hypno",
+      "types": [
+        "psychic"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-098",
+      "kind": "unit",
+      "dexNumber": 98,
+      "generation": 1,
+      "nameKo": "크랩",
+      "nameEn": "Krabby",
+      "unitId": "krabby",
+      "types": [
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-099",
+      "kind": "unit",
+      "dexNumber": 99,
+      "generation": 1,
+      "nameKo": "킹크랩",
+      "nameEn": "Kingler",
+      "unitId": "kingler",
+      "types": [
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-100",
+      "kind": "unit",
+      "dexNumber": 100,
+      "generation": 1,
+      "nameKo": "찌리리공",
+      "nameEn": "Voltorb",
+      "unitId": "voltorb",
+      "types": [
+        "electric"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-101",
+      "kind": "unit",
+      "dexNumber": 101,
+      "generation": 1,
+      "nameKo": "붐볼",
+      "nameEn": "Electrode",
+      "unitId": "electrode",
+      "types": [
+        "electric"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-102",
+      "kind": "unit",
+      "dexNumber": 102,
+      "generation": 1,
+      "nameKo": "아라리",
+      "nameEn": "Exeggcute",
+      "unitId": "exeggcute",
+      "types": [
+        "grass",
+        "psychic"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-103",
+      "kind": "unit",
+      "dexNumber": 103,
+      "generation": 1,
+      "nameKo": "나시",
+      "nameEn": "Exeggutor",
+      "unitId": "exeggutor",
+      "types": [
+        "grass",
+        "psychic"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-104",
+      "kind": "unit",
+      "dexNumber": 104,
+      "generation": 1,
+      "nameKo": "탕구리",
+      "nameEn": "Cubone",
+      "unitId": "cubone",
+      "types": [
+        "ground"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-105",
+      "kind": "unit",
+      "dexNumber": 105,
+      "generation": 1,
+      "nameKo": "텅구리",
+      "nameEn": "Marowak",
+      "unitId": "marowak",
+      "types": [
+        "ground"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-106",
+      "kind": "unit",
+      "dexNumber": 106,
+      "generation": 1,
+      "nameKo": "시라소몬",
+      "nameEn": "Hitmonlee",
+      "unitId": "hitmonlee",
+      "types": [
+        "fighting"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-107",
+      "kind": "unit",
+      "dexNumber": 107,
+      "generation": 1,
+      "nameKo": "홍수몬",
+      "nameEn": "Hitmonchan",
+      "unitId": "hitmonchan",
+      "types": [
+        "fighting"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-108",
+      "kind": "unit",
+      "dexNumber": 108,
+      "generation": 1,
+      "nameKo": "내루미",
+      "nameEn": "Lickitung",
+      "unitId": "lickitung",
+      "types": [
+        "normal"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-109",
+      "kind": "unit",
+      "dexNumber": 109,
+      "generation": 1,
+      "nameKo": "또가스",
+      "nameEn": "Koffing",
+      "unitId": "koffing",
+      "types": [
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-110",
+      "kind": "unit",
+      "dexNumber": 110,
+      "generation": 1,
+      "nameKo": "또도가스",
+      "nameEn": "Weezing",
+      "unitId": "weezing",
+      "types": [
+        "poison"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-111",
+      "kind": "unit",
+      "dexNumber": 111,
+      "generation": 1,
+      "nameKo": "뿔카노",
+      "nameEn": "Rhyhorn",
+      "unitId": "rhyhorn",
+      "types": [
+        "ground",
+        "rock"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-112",
+      "kind": "unit",
+      "dexNumber": 112,
+      "generation": 1,
+      "nameKo": "코뿌리",
+      "nameEn": "Rhydon",
+      "unitId": "rhydon",
+      "types": [
+        "ground",
+        "rock"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-113",
+      "kind": "unit",
+      "dexNumber": 113,
+      "generation": 1,
+      "nameKo": "럭키",
+      "nameEn": "Chansey",
+      "unitId": "chansey",
+      "types": [
+        "normal"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-114",
+      "kind": "unit",
+      "dexNumber": 114,
+      "generation": 1,
+      "nameKo": "덩쿠리",
+      "nameEn": "Tangela",
+      "unitId": "tangela",
+      "types": [
+        "grass"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-115",
+      "kind": "unit",
+      "dexNumber": 115,
+      "generation": 1,
+      "nameKo": "캥카",
+      "nameEn": "Kangaskhan",
+      "unitId": "kangaskhan",
+      "types": [
+        "normal"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-116",
+      "kind": "unit",
+      "dexNumber": 116,
+      "generation": 1,
+      "nameKo": "쏘드라",
+      "nameEn": "Horsea",
+      "unitId": "horsea",
+      "types": [
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-117",
+      "kind": "unit",
+      "dexNumber": 117,
+      "generation": 1,
+      "nameKo": "시드라",
+      "nameEn": "Seadra",
+      "unitId": "seadra",
+      "types": [
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-118",
+      "kind": "unit",
+      "dexNumber": 118,
+      "generation": 1,
+      "nameKo": "콘치",
+      "nameEn": "Goldeen",
+      "unitId": "goldeen",
+      "types": [
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-119",
+      "kind": "unit",
+      "dexNumber": 119,
+      "generation": 1,
+      "nameKo": "왕콘치",
+      "nameEn": "Seaking",
+      "unitId": "seaking",
+      "types": [
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-120",
+      "kind": "unit",
+      "dexNumber": 120,
+      "generation": 1,
+      "nameKo": "별가사리",
+      "nameEn": "Staryu",
+      "unitId": "staryu",
+      "types": [
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-121",
+      "kind": "unit",
+      "dexNumber": 121,
+      "generation": 1,
+      "nameKo": "아쿠스타",
+      "nameEn": "Starmie",
+      "unitId": "starmie",
+      "types": [
+        "water",
+        "psychic"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-122",
+      "kind": "unit",
+      "dexNumber": 122,
+      "generation": 1,
+      "nameKo": "마임맨",
+      "nameEn": "Mr. Mime",
+      "unitId": "mr-mime",
+      "types": [
+        "psychic",
+        "fairy"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-123",
+      "kind": "unit",
+      "dexNumber": 123,
+      "generation": 1,
+      "nameKo": "스라크",
+      "nameEn": "Scyther",
+      "unitId": "scyther",
+      "types": [
+        "bug",
+        "flying"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-124",
+      "kind": "unit",
+      "dexNumber": 124,
+      "generation": 1,
+      "nameKo": "루주라",
+      "nameEn": "Jynx",
+      "unitId": "jynx",
+      "types": [
+        "ice",
+        "psychic"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-125",
+      "kind": "unit",
+      "dexNumber": 125,
+      "generation": 1,
+      "nameKo": "에레브",
+      "nameEn": "Electabuzz",
+      "unitId": "electabuzz",
+      "types": [
+        "electric"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-126",
+      "kind": "unit",
+      "dexNumber": 126,
+      "generation": 1,
+      "nameKo": "마그마",
+      "nameEn": "Magmar",
+      "unitId": "magmar",
+      "types": [
+        "fire"
+      ],
+      "prototypeProfile": "fire-ranged"
+    },
+    {
+      "id": "pokemon-127",
+      "kind": "unit",
+      "dexNumber": 127,
+      "generation": 1,
+      "nameKo": "쁘사이저",
+      "nameEn": "Pinsir",
+      "unitId": "pinsir",
+      "types": [
+        "bug"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-128",
+      "kind": "unit",
+      "dexNumber": 128,
+      "generation": 1,
+      "nameKo": "켄타로스",
+      "nameEn": "Tauros",
+      "unitId": "tauros",
+      "types": [
+        "normal"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-129",
+      "kind": "unit",
+      "dexNumber": 129,
+      "generation": 1,
+      "nameKo": "잉어킹",
+      "nameEn": "Magikarp",
+      "unitId": "magikarp",
+      "types": [
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-130",
+      "kind": "unit",
+      "dexNumber": 130,
+      "generation": 1,
+      "nameKo": "갸라도스",
+      "nameEn": "Gyarados",
+      "unitId": "gyarados",
+      "types": [
+        "water",
+        "flying"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-131",
+      "kind": "unit",
+      "dexNumber": 131,
+      "generation": 1,
+      "nameKo": "라프라스",
+      "nameEn": "Lapras",
+      "unitId": "lapras",
+      "types": [
+        "water",
+        "ice"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-132",
+      "kind": "unit",
+      "dexNumber": 132,
+      "generation": 1,
+      "nameKo": "메타몽",
+      "nameEn": "Ditto",
+      "unitId": "ditto",
+      "types": [
+        "normal"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-133",
+      "kind": "unit",
+      "dexNumber": 133,
+      "generation": 1,
+      "nameKo": "이브이",
+      "nameEn": "Eevee",
+      "unitId": "eevee",
+      "types": [
+        "normal"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-134",
+      "kind": "unit",
+      "dexNumber": 134,
+      "generation": 1,
+      "nameKo": "샤미드",
+      "nameEn": "Vaporeon",
+      "unitId": "vaporeon",
+      "types": [
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-135",
+      "kind": "unit",
+      "dexNumber": 135,
+      "generation": 1,
+      "nameKo": "쥬피썬더",
+      "nameEn": "Jolteon",
+      "unitId": "jolteon",
+      "types": [
+        "electric"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-136",
+      "kind": "unit",
+      "dexNumber": 136,
+      "generation": 1,
+      "nameKo": "부스터",
+      "nameEn": "Flareon",
+      "unitId": "flareon",
+      "types": [
+        "fire"
+      ],
+      "prototypeProfile": "fire-ranged"
+    },
+    {
+      "id": "pokemon-137",
+      "kind": "unit",
+      "dexNumber": 137,
+      "generation": 1,
+      "nameKo": "폴리곤",
+      "nameEn": "Porygon",
+      "unitId": "porygon",
+      "types": [
+        "normal"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-138",
+      "kind": "unit",
+      "dexNumber": 138,
+      "generation": 1,
+      "nameKo": "암나이트",
+      "nameEn": "Omanyte",
+      "unitId": "omanyte",
+      "types": [
+        "rock",
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-139",
+      "kind": "unit",
+      "dexNumber": 139,
+      "generation": 1,
+      "nameKo": "암스타",
+      "nameEn": "Omastar",
+      "unitId": "omastar",
+      "types": [
+        "rock",
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-140",
+      "kind": "unit",
+      "dexNumber": 140,
+      "generation": 1,
+      "nameKo": "투구",
+      "nameEn": "Kabuto",
+      "unitId": "kabuto",
+      "types": [
+        "rock",
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-141",
+      "kind": "unit",
+      "dexNumber": 141,
+      "generation": 1,
+      "nameKo": "투구푸스",
+      "nameEn": "Kabutops",
+      "unitId": "kabutops",
+      "types": [
+        "rock",
+        "water"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-142",
+      "kind": "unit",
+      "dexNumber": 142,
+      "generation": 1,
+      "nameKo": "프테라",
+      "nameEn": "Aerodactyl",
+      "unitId": "aerodactyl",
+      "types": [
+        "rock",
+        "flying"
+      ],
+      "prototypeProfile": "water-defender"
+    },
+    {
+      "id": "pokemon-143",
+      "kind": "unit",
+      "dexNumber": 143,
+      "generation": 1,
+      "nameKo": "잠만보",
+      "nameEn": "Snorlax",
+      "unitId": "snorlax",
+      "types": [
+        "normal"
+      ],
+      "prototypeProfile": "grass-blocker"
+    },
+    {
+      "id": "pokemon-144",
+      "kind": "unit",
+      "dexNumber": 144,
+      "generation": 1,
+      "nameKo": "프리져",
+      "nameEn": "Articuno",
+      "unitId": "articuno",
+      "types": [
+        "ice",
+        "flying"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-145",
+      "kind": "unit",
+      "dexNumber": 145,
+      "generation": 1,
+      "nameKo": "썬더",
+      "nameEn": "Zapdos",
+      "unitId": "zapdos",
+      "types": [
+        "electric",
+        "flying"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-146",
+      "kind": "unit",
+      "dexNumber": 146,
+      "generation": 1,
+      "nameKo": "파이어",
+      "nameEn": "Moltres",
+      "unitId": "moltres",
+      "types": [
+        "fire",
+        "flying"
+      ],
+      "prototypeProfile": "fire-ranged"
+    },
+    {
+      "id": "pokemon-147",
+      "kind": "unit",
+      "dexNumber": 147,
+      "generation": 1,
+      "nameKo": "미뇽",
+      "nameEn": "Dratini",
+      "unitId": "dratini",
+      "types": [
+        "dragon"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-148",
+      "kind": "unit",
+      "dexNumber": 148,
+      "generation": 1,
+      "nameKo": "신뇽",
+      "nameEn": "Dragonair",
+      "unitId": "dragonair",
+      "types": [
+        "dragon"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-149",
+      "kind": "unit",
+      "dexNumber": 149,
+      "generation": 1,
+      "nameKo": "망나뇽",
+      "nameEn": "Dragonite",
+      "unitId": "dragonite",
+      "types": [
+        "dragon",
+        "flying"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-150",
+      "kind": "unit",
+      "dexNumber": 150,
+      "generation": 1,
+      "nameKo": "뮤츠",
+      "nameEn": "Mewtwo",
+      "unitId": "mewtwo",
+      "types": [
+        "psychic"
+      ],
+      "prototypeProfile": "electric-ranged"
+    },
+    {
+      "id": "pokemon-151",
+      "kind": "unit",
+      "dexNumber": 151,
+      "generation": 1,
+      "nameKo": "뮤",
+      "nameEn": "Mew",
+      "unitId": "mew",
+      "types": [
+        "psychic"
+      ],
+      "prototypeProfile": "electric-ranged"
+    }
+  ]
+}

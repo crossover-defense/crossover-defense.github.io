@@ -5,6 +5,7 @@ export interface PlacementIntent { pokemonId: string; tile: Point; direction: Di
 /** 예약은 실제 전투 유닛이 아닙니다. 방향 확정 전에는 코스트/배치 수를 변경하지 않습니다. */
 export class PlacementState {
   phase: 'idle' | 'dragging' | 'direction' = 'idle';
+  // 기존 필드 이름을 유지하되, 실제 값은 종 ID가 아닌 선택한 손패 인스턴스 ID입니다.
   pokemonId: string | null = null;
   tile: Point | null = null;
   direction: Direction | null = null;

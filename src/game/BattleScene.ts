@@ -253,10 +253,15 @@ export class BattleScene extends Phaser.Scene {
       g.fillStyle(0xf6d17c).fillEllipse(x, y + 8, 15, 20);
       g.fillStyle(0xf2ba54).fillTriangle(x + 16, y + 14, x + 27, y - 15, x + 34, y + 14);
       g.fillStyle(0xec7357).fillCircle(x + 26, y + 9, 7);
-    } else {
+    } else if (pokemon.id === 'squirtle') {
       g.fillStyle(0xb49d70).fillCircle(x + 9, y + 4, 20);
       g.lineStyle(2, 0xf3e0b0).strokeCircle(x + 9, y + 4, 20);
       g.fillStyle(color(pokemon.color)).fillCircle(x - 6, y - 11, 16).fillEllipse(x - 7, y + 10, 24, 22);
+    } else {
+      // 별도 그림이 없는 147종은 공통 표식으로 표시하고 아래 이름 라벨로 구분합니다.
+      g.fillStyle(color(pokemon.color)).fillCircle(x, y, 21);
+      g.lineStyle(3, 0xc9ddd9).strokeCircle(x, y, 21);
+      g.fillStyle(0x172a34).fillCircle(x, y, 8);
     }
     g.fillStyle(0x192a2c).fillCircle(x - 8, y - 5, 2.4).fillCircle(x + 5, y - 5, 2.4);
   }
