@@ -3,6 +3,7 @@ import type { Deck } from './core/deck';
 import { findPokemonCard, findPokemonCards, pokemonCardCatalog, pokemonCards } from './core/pokemon-cards';
 import type { PokemonCard } from './core/pokemon-cards';
 import { findPokemonUnit } from './core/pokemon-units';
+import { describeSkill, getCardSkill } from './core/skills';
 import { escapeHtml as esc, portrait } from './ui/card-art';
 import './style.css';
 import './ui/app.css';
@@ -62,7 +63,7 @@ function cardMarkup(card: PokemonCard, editing: boolean, count = 0): string {
   const unit = findPokemonUnit(card.unitId);
   if (!unit) return '';
   const types = card.types.map(id => pokemonCardCatalog.types.find(type => type.id === id)?.nameKo ?? id).join(' / ');
-  return `<article class="library-card" style="--pokemon-color:${unit.color}"><div class="library-top"><span>No.${String(card.dexNumber).padStart(3,'0')}</span><strong>${unit.cost}<small> DP</small></strong></div><div class="library-art">${portrait(card.unitId, unit.color)}</div><h3>${esc(card.nameKo)}</h3><p>${esc(types)}</p><small>${unit.role} · 공격 ${unit.attack}</small><div class="library-bottom"><span>보유 ${collection.get(card.id) ?? 0}장${editing ? ` · 편성 ${count}` : ''}</span>${editing ? `<button data-add="${card.id}" aria-label="${esc(card.nameKo)} 한 장 추가" ${count >= (collection.get(card.id) ?? 0) ? 'disabled' : ''}>+</button>` : ''}</div></article>`;
+  return `<article class="library-card" style="--pokemon-color:${unit.color}"><div class="library-top"><span>No.${String(card.dexNumber).padStart(3,'0')}</span><strong>${unit.cost}<small> DP</small></strong></div><div class="library-art">${portrait(card.unitId, unit.color)}</div><h3>${esc(card.nameKo)}</h3><p>${esc(types)}</p><small>${unit.role} · 공격 ${unit.attack}</small><p class="library-skill">${esc(describeSkill(getCardSkill(card.id)))}</p><div class="library-bottom"><span>보유 ${collection.get(card.id) ?? 0}장${editing ? ` · 편성 ${count}` : ''}</span>${editing ? `<button data-add="${card.id}" aria-label="${esc(card.nameKo)} 한 장 추가" ${count >= (collection.get(card.id) ?? 0) ? 'disabled' : ''}>+</button>` : ''}</div></article>`;
 }
 function filters(): string {
   return `<div class="catalog-filters"><label>이름 / 도감 번호<input id="card-search" type="search" placeholder="피카츄 또는 025" autocomplete="off"></label><label>타입<select id="type-filter"><option value="">모든 타입</option>${pokemonCardCatalog.types.map(type => `<option value="${type.id}">${type.nameKo}</option>`).join('')}</select></label><span id="filtered-count"></span></div>`;

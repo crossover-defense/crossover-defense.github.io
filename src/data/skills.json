@@ -1,0 +1,8 @@
+[
+  {"id":"spark-shot","name":"집중 전격","ppCost":1,"side":"enemy","scope":"single","effect":"damage","power":240,"radius":0,"duration":0},
+  {"id":"flame-burst","name":"폭발 화염","ppCost":2,"side":"enemy","scope":"area","effect":"damage","power":180,"radius":1.5,"duration":0},
+  {"id":"psychic-wave","name":"광역 파동","ppCost":3,"side":"enemy","scope":"all","effect":"damage","power":130,"radius":0,"duration":0},
+  {"id":"leaf-cheer","name":"성장의 응원","ppCost":1,"side":"ally","scope":"single","effect":"attack-buff","power":50,"radius":0,"duration":10},
+  {"id":"verdant-field","name":"생명의 영역","ppCost":2,"side":"ally","scope":"area","effect":"attack-buff","power":40,"radius":1.5,"duration":12},
+  {"id":"aqua-chorus","name":"수호의 합창","ppCost":2,"side":"ally","scope":"all","effect":"attack-buff","power":35,"radius":0,"duration":8}
+]

@@ -1,5 +1,14 @@
 import type { Direction, Point } from '../core/battle.js';
 
+export type CardAction = 'skill' | 'recover' | 'deploy';
+export interface DropBounds { left: number; top: number; right: number; bottom: number }
+/** 화면에 실제 표시된 드롭 영역으로 판정합니다. 카드에서의 이동 방향/거리로 추측하지 않습니다. */
+export function cardActionAtPoint(x: number, y: number, regions: readonly { action: CardAction; bounds: DropBounds }[], excluded: readonly DropBounds[] = []): CardAction | null {
+  const contains = (bounds: DropBounds): boolean => x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom;
+  if (!Number.isFinite(x) || !Number.isFinite(y) || excluded.some(contains)) return null;
+  return regions.find(region => contains(region.bounds))?.action ?? null;
+}
+
 export interface PlacementIntent { pokemonId: string; tile: Point; direction: Direction }
 
 /** 예약은 실제 전투 유닛이 아닙니다. 방향 확정 전에는 코스트/배치 수를 변경하지 않습니다. */

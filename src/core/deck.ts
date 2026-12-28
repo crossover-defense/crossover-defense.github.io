@@ -45,32 +45,59 @@ export interface HandCard { readonly instanceId: string; readonly cardId: string
 export class CombatDeck {
   private readonly pile: HandCard[];
   private readonly slots: (HandCard | null)[] = Array<null>(HAND_SIZE).fill(null);
-  private readonly spent: HandCard[] = [];
+  private readonly grave: HandCard[] = [];
+  private readonly deployed = new Map<string, HandCard>();
+  private usedCount = 0;
+  private drawSerial = 0;
+  reshuffles = 0;
   revision = 0;
 
-  constructor(cardIds: readonly string[], random: () => number = Math.random) {
+  constructor(cardIds: readonly string[], private readonly random: () => number = Math.random) {
     this.pile = cardIds.map((cardId, index) => Object.freeze({ instanceId: `card-${index + 1}`, cardId }));
-    // Fisher–Yates: 원본 덱 배열은 바꾸지 않고 전투용 복사본만 섞습니다.
+    this.shuffle();
+    for (let index = 0; index < HAND_SIZE; index++) this.refill(index);
+  }
+  private shuffle(): void {
+    // 최초 덱과 재구성 덱 모두 같은 난수 공급자를 사용해 테스트에서 재현할 수 있습니다.
     for (let index = this.pile.length - 1; index > 0; index--) {
-      const value = random();
+      const value = this.random();
       if (!Number.isFinite(value) || value < 0 || value >= 1) throw new Error('난수는 0 이상 1 미만이어야 합니다.');
       const other = Math.floor(value * (index + 1));
       const left = this.pile[index]; const right = this.pile[other];
       if (left && right) { this.pile[index] = right; this.pile[other] = left; }
     }
-    for (let index = 0; index < HAND_SIZE; index++) this.slots[index] = this.pile.shift() ?? null;
+  }
+  private refill(index: number): void {
+    if (this.pile.length === 0 && this.grave.length > 0) {
+      this.pile.push(...this.grave.splice(0));
+      this.shuffle(); this.reshuffles++;
+    }
+    const next = this.pile.shift();
+    // 재순환된 같은 카드도 새 손패 토큰을 받아, 이전 드래그/중복 요청으로 다시 사용되지 않습니다.
+    this.slots[index] = next ? Object.freeze({ cardId: next.cardId, instanceId: `draw-${++this.drawSerial}` }) : null;
   }
   get hand(): readonly (HandCard | null)[] { return this.slots.slice(); }
   get remaining(): number { return this.pile.length; }
-  get used(): number { return this.spent.length; }
+  get used(): number { return this.usedCount; }
+  get graveyard(): readonly HandCard[] { return this.grave.slice(); }
+  get fieldCards(): readonly HandCard[] { return [...this.deployed.values()]; }
   find(instanceId: string): HandCard | undefined { return this.slots.find(card => card?.instanceId === instanceId) ?? undefined; }
-  consume(instanceId: string): boolean {
+  consume(instanceId: string, destination: 'grave' | 'field' = 'grave'): boolean {
     const index = this.slots.findIndex(card => card?.instanceId === instanceId);
     const card = this.slots[index];
     if (!card) return false;
-    this.spent.push(card);
-    this.slots[index] = this.pile.shift() ?? null;
+    if (destination === 'field') this.deployed.set(instanceId, card);
+    else this.grave.push(card);
+    this.usedCount++;
+    this.refill(index);
     this.revision++;
+    return true;
+  }
+  releaseField(instanceId: string): boolean {
+    const card = this.deployed.get(instanceId);
+    if (!card) return false;
+    // 손패는 변하지 않으므로 UI 드래그를 끊는 hand revision은 올리지 않습니다.
+    this.deployed.delete(instanceId); this.grave.push(card);
     return true;
   }
 }

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { inRange } from '../core/battle';
 import type { Battle, Direction, Point, Pokemon, Shot } from '../core/battle';
+import type { SkillPreview, SkillTarget } from '../core/skills';
 
 const TILE_W = 78;
 const TILE_H = 64;
@@ -21,6 +22,8 @@ export class BattleScene extends Phaser.Scene {
   placementActive = false;
   placementTile: Point | null = null;
   placementDirection: Direction | null = null;
+  placementMode: 'action' | 'skill' | 'deploy' = 'deploy';
+  skillPreview: SkillPreview | null = null;
   private accumulator = 0;
   private hover: Point | null = null;
   private overlay!: Phaser.GameObjects.Graphics;
@@ -30,7 +33,7 @@ export class BattleScene extends Phaser.Scene {
   private effects: (Shot & { life: number })[] = [];
 
   constructor(private readonly getBattle: () => Battle, private readonly onTile: (x: number, y: number) => void,
-    private readonly onRefresh: () => void) { super('battle'); }
+    private readonly onRefresh: () => void, private readonly advance?: (dt: number) => void) { super('battle'); }
 
   create(): void {
     // 논리 전장(1200×600)을 유지하면서 화면 크기만 변경합니다. 입력 좌표도 카메라가 역변환합니다.
@@ -130,11 +133,27 @@ export class BattleScene extends Phaser.Scene {
     return { x: rect.left + (camera.width / 2 + (p.x - 600) * camera.zoom) * rect.width / this.scale.width,
       y: rect.top + (camera.height / 2 + (p.y - 300) * camera.zoom) * rect.height / this.scale.height };
   }
+  skillTargetAtClient(clientX: number, clientY: number, side: 'enemy' | 'ally', area: boolean): SkillTarget | undefined {
+    const rect = this.game.canvas.getBoundingClientRect();
+    if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return undefined;
+    if (area) { const tile = this.tileAtClient(clientX, clientY); return tile ? { kind: 'point', ...tile } : undefined; }
+    // 캐릭터의 화면 위치로 판정해 높은 타일의 높이와 이동 중인 적의 소수 좌표도 맞춥니다.
+    const actors = side === 'enemy' ? this.getBattle().enemies : this.getBattle().units;
+    let nearest: { id: number; distance: number } | undefined;
+    for (const actor of actors) {
+      const center = this.tileClientPosition(actor);
+      if (!center) continue;
+      const distance = Math.hypot(center.x - clientX, center.y - 14 * this.cameras.main.zoom - clientY);
+      if (distance <= Math.max(18, 28 * this.cameras.main.zoom) && (!nearest || distance < nearest.distance)) nearest = { id: actor.id, distance };
+    }
+    return nearest ? { kind: side, id: nearest.id } : undefined;
+  }
 
   clearBattle(): void {
     this.accumulator = 0; this.effects = []; this.selectedUnit = null;
     this.selectedPokemon = null; this.paused = false;
     this.placementActive = false; this.placementTile = null; this.placementDirection = null;
+    this.placementMode = 'deploy'; this.skillPreview = null;
     this.labels.forEach(label => label.destroy()); this.labels.clear();
   }
 
@@ -146,7 +165,7 @@ export class BattleScene extends Phaser.Scene {
     const rate = this.placementActive ? 0.1 : this.speed;
     if (!this.paused && battle.status === 'running') this.accumulator += Math.min(delta / 1000, 0.25) * rate;
     while (this.accumulator >= 1 / 30) {
-      battle.step(1 / 30);
+      if (this.advance) this.advance(1 / 30); else battle.step(1 / 30);
       this.effects.push(...battle.shots.map(shot => ({ ...shot, life: 0.18 })));
       this.accumulator -= 1 / 30;
     }
@@ -167,6 +186,25 @@ export class BattleScene extends Phaser.Scene {
   private renderRange(battle: Battle): void {
     this.overlay.clear();
     this.preview.clear();
+    if (this.placementActive && this.placementMode !== 'deploy') {
+      const effect = this.skillPreview;
+      if (effect) {
+        const tint = effect.skill.side === 'enemy' ? 0xefaa7c : 0x9fdfba;
+        const center = effect.point;
+        if (center && effect.skill.scope === 'area') {
+          battle.stage.tiles.forEach((row, y) => [...row].forEach((tile, x) => {
+            if (tile === ' ' || Math.hypot(x - center.x, y - center.y) > effect.skill.radius) return;
+            const p = screen({x,y}, tile === '#');
+            this.overlay.fillStyle(tint, 0.3).fillPoints(this.diamond(p.x,p.y), true);
+          }));
+        }
+        for (const actor of [...battle.enemies.filter(actor => effect.enemyIds.includes(actor.id)), ...battle.units.filter(actor => effect.unitIds.includes(actor.id))]) {
+          const p = screen(actor, battle.units.some(unit => unit.id === actor.id && unit.pokemon.terrain === 'high'));
+          this.preview.lineStyle(3, tint).strokeCircle(p.x,p.y-12,29);
+        }
+      }
+      return;
+    }
     if (this.placementActive && this.selectedPokemon) {
       const selected = this.selectedPokemon;
       battle.stage.tiles.forEach((row, y) => [...row].forEach((tile, x) => {
@@ -215,6 +253,7 @@ export class BattleScene extends Phaser.Scene {
         ax + Math.cos(angle + 2.2) * 6, ay + Math.sin(angle + 2.2) * 6,
         ax + Math.cos(angle - 2.2) * 6, ay + Math.sin(angle - 2.2) * 6);
       this.healthBar(p.x, p.y + 22, unit.hp / unit.pokemon.hp, 0xa8dfb1);
+      if (unit.attackBuffs.length) this.actors.lineStyle(2, 0xa9efb2).strokeCircle(p.x,p.y-12,27);
       let label = this.labels.get(unit.id);
       if (!label) { label = this.add.text(0, 0, unit.pokemon.name, { fontSize: '11px', color: '#e9efeb', backgroundColor: '#17232bcc', padding: { x: 4, y: 2 } }).setOrigin(0.5); this.labels.set(unit.id, label); }
       label.setPosition(p.x, p.y + 40);

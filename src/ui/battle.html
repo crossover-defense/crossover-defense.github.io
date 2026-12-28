@@ -9,6 +9,14 @@
       <div class="field-caption"><span><i class="dot red"></i>진입 지점</span><span><i class="dot blue"></i>방어 지점</span><span>11 × 6 / TACTICAL GRID</span></div>
       <div id="battle-overlay" class="battle-overlay"><div><span class="eyebrow" id="overlay-tag">OPERATION READY</span><h2 id="overlay-title">방어선을 구축하세요</h2><p id="overlay-description">포켓몬과 방향을 선택하고 타일에 배치하세요.<br>준비가 되면 작전을 시작합니다.</p><button id="start" class="primary">작전 시작 <span>→</span></button></div></div>
       <div id="placement-overlay" class="placement-overlay" hidden>
+        <div id="card-action-menu" class="card-action-menu" role="group" aria-label="카드 사용 동작" hidden>
+          <button data-card-action="recover" class="action-recover">↑ PP +1<small>여기에 놓아 회복 · 묘지 이동</small></button>
+          <button data-card-action="skill" class="action-skill">← 기술<small>여기에 놓고 대상 지정</small></button>
+          <button data-card-action="deploy" class="action-deploy">배치 →<small>여기에 놓고 위치·방향 지정</small></button>
+          <p id="card-action-hint"></p>
+        </div>
+        <p id="skill-info" class="skill-info" role="status" hidden></p>
+        <button id="skill-confirm" class="skill-confirm primary" hidden>전체 기술 사용 확정</button>
         <div id="placement-compass" class="placement-compass" role="group" aria-label="배치 방향 선택">
           <div class="direction-origin"><span>↗</span><small>DRAG</small></div>
           <button data-facing="north" class="facing north" aria-label="위쪽으로 배치">↑</button>
@@ -21,10 +29,10 @@
       </div>
     </section>
     <section class="deployment" aria-label="포켓몬 배치">
-      <div class="deployment-heading"><div><span class="eyebrow">DEPLOYMENT</span><h2>손패 <small id="slots">0 / 4 배치</small> <small>덱 <b id="deck-remaining">31</b> · 사용 <b id="cards-used">0</b></small></h2></div><div class="cost"><span>배치 코스트 <small>+1 / 초</small></span><strong id="cost">24</strong><small>/ 99</small></div></div>
+      <div class="deployment-heading"><div><span class="eyebrow">DEPLOYMENT</span><h2>손패 <small id="slots">0 / 4 배치</small> <small>덱 <b id="deck-remaining">31</b> · 묘지 <b id="grave-count">0</b> · 재셔플 <b id="reshuffle-count">0</b> · 사용 <b id="cards-used">0</b></small></h2></div><div class="combat-resources"><div class="pp-meter"><span>기술 PP · 수동 회복</span><strong id="pp">0 / 5</strong></div><div class="cost"><span>배치 코스트 <small>+1 / 초</small></span><strong id="cost">24</strong><small>/ 99</small></div></div></div>
       <div class="deployment-body"><div id="roster" class="roster"></div><aside class="selection-panel"><div class="selection-title"><strong id="selection-name">포켓몬을 선택하세요</strong><button id="cancel" class="text-button">선택 해제</button></div><p id="selection-detail">높은 타일에는 원거리, 지상에는 저지 유닛을 배치할 수 있습니다.</p><div class="direction-row"><span>방향 확정</span><div class="directions" role="group" aria-label="배치 방향"><button data-direction="west" aria-label="왼쪽">←</button><button data-direction="north" aria-label="위쪽">↑</button><button data-direction="south" aria-label="아래쪽">↓</button><button data-direction="east" aria-label="오른쪽" aria-pressed="true">→</button></div><button id="retreat" hidden>철수</button></div></aside></div>
-      <p id="status" role="status">포켓몬을 타일로 드래그 → 원하는 방향으로 드래그 · 조작 중 슬로모션 · X로 예약 취소</p>
+      <p id="status" role="status">카드를 누르면 슬로모션 · 좌측 기술 / 상단 PP 회복 / 우측 배치 영역에 드롭 · 영역 밖/X로 취소</p>
     </section>
-    <footer><span><i class="dot green"></i> 초기 전투 프로토타입</span><span>임시 능력치 · 속성 상성 / 덱 / 스킬 미적용</span></footer>
+    <footer><span><i class="dot green"></i> 초기 전투 프로토타입</span><span>임시 능력치·기술 · 타입 상성 미적용</span></footer>
     <div id="placement-ghost" class="placement-ghost" hidden aria-hidden="true"></div>
   </main>

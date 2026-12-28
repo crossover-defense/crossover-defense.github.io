@@ -13,7 +13,8 @@ export interface Stage {
   deployLimit: number;
   enemy: { count: number; spawnInterval: number; hp: number; speed: number; attack: number; interval: number };
 }
-export interface Unit extends Point { id: number; pokemon: Pokemon; direction: Direction; hp: number; cooldown: number }
+export interface Unit extends Point { id: number; pokemon: Pokemon; direction: Direction; hp: number; cooldown: number; attackBuffs: AttackBuff[] }
+export interface AttackBuff { skillId: string; amount: number; remaining: number }
 export interface Enemy extends Point { id: number; progress: number; hp: number; cooldown: number }
 export interface Shot { from: Point; to: Point; color: string }
 export type BattleStatus = 'ready' | 'running' | 'won' | 'lost';
@@ -68,7 +69,7 @@ export class Battle {
     const error = this.deploymentError(pokemon, x, y);
     if (error) return error;
     this.cost -= pokemon.cost;
-    this.units.push({ id: this.nextId++, pokemon, x, y, direction, hp: pokemon.hp, cooldown: 0 });
+    this.units.push({ id: this.nextId++, pokemon, x, y, direction, hp: pokemon.hp, cooldown: 0, attackBuffs: [] });
     return null;
   }
 
@@ -82,6 +83,10 @@ export class Battle {
     this.shots = [];
     if (this.status !== 'running' || !Number.isFinite(dt) || dt <= 0) return;
     this.elapsed += dt;
+    for (const unit of this.units) {
+      for (const buff of unit.attackBuffs) buff.remaining -= dt;
+      unit.attackBuffs = unit.attackBuffs.filter(buff => buff.remaining > 0);
+    }
     this.cost = Math.min(this.stage.maxCost, this.cost + dt * this.stage.costPerSecond);
     this.spawnClock -= dt;
     if (this.spawned < this.stage.enemy.count && this.spawnClock <= 0) {
@@ -122,11 +127,28 @@ export class Battle {
       const target = this.enemies.find(enemy => enemy.hp > 0 && enemy.progress < this.stage.route.length - 1
         && inRange(unit, enemy, unit.direction, unit.pokemon.range, unit.pokemon.width));
       if (target && unit.cooldown <= 0) {
-        target.hp -= unit.pokemon.attack;
+        target.hp -= unit.pokemon.attack + unit.attackBuffs.reduce((sum, buff) => sum + buff.amount, 0);
         unit.cooldown = unit.pokemon.interval;
         this.shots.push({ from: { x: unit.x, y: unit.y }, to: { x: target.x, y: target.y }, color: unit.pokemon.color });
       }
     }
+    this.settleEnemies();
+  }
+
+  /** 기술과 일반 공격이 같은 정산 경로를 사용해 처치/승패가 중복 집계되지 않게 합니다. */
+  damageEnemies(ids: readonly number[], power: number): void {
+    for (const enemy of this.enemies) if (ids.includes(enemy.id)) enemy.hp -= power;
+    this.settleEnemies();
+  }
+  buffUnits(ids: readonly number[], skillId: string, amount: number, duration: number): void {
+    for (const unit of this.units) {
+      if (!ids.includes(unit.id)) continue;
+      const existing = unit.attackBuffs.find(buff => buff.skillId === skillId);
+      if (existing) { existing.amount = amount; existing.remaining = duration; }
+      else unit.attackBuffs.push({ skillId, amount, remaining: duration });
+    }
+  }
+  private settleEnemies(): void {
     // 공격 후 사망/도착을 한 번만 정산합니다. 방어 수치는 음수로 내려가지 않습니다.
     this.enemies = this.enemies.filter(enemy => {
       if (enemy.hp <= 0) { this.defeated++; return false; }

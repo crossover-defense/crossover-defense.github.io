@@ -42,15 +42,15 @@ test('전투는 원본 덱을 보존하고 인스턴스 ID가 다른 아홉 장�
   assert.notEqual(cards.hand[0].instanceId,first.instanceId);
   assert.equal(cards.consume(first.instanceId),false); assert.equal(cards.remaining,30);
 });
-test('덱 소진 이후에도 아홉 슬롯을 유지하고 40장 전체의 수가 보존된다', () => {
+test('덱 소진 시 묘지를 섞어 재구성하고 40장 전체의 수가 보존된다', () => {
   const cards = new CombatDeck(createSampleDeck().cardIds,()=>0.25);
-  while(cards.hand.some(Boolean)) {
+  for(let used=0;used<100;used++) {
     const card = cards.hand.find(Boolean); assert.ok(cards.consume(card.instanceId));
     assert.equal(cards.hand.length,9);
-    assert.equal(cards.remaining+cards.used+cards.hand.filter(Boolean).length,40);
+    assert.equal(cards.remaining+cards.graveyard.length+cards.fieldCards.length+cards.hand.filter(Boolean).length,40);
   }
-  assert.equal(cards.used,40); assert.equal(cards.remaining,0);
-  assert.ok(cards.hand.every(card=>card===null));
+  assert.equal(cards.used,100); assert.ok(cards.reshuffles>=3);
+  assert.ok(cards.hand.every(Boolean));
 });
 test('선택한 덱만 손패에 들어가고 실패 배치는 카드/코스트를 소모하지 않는다', () => {
   const deck = createSampleDeck();
@@ -71,7 +71,7 @@ test('카드 한 장 배치 성공 → 자동 드로우, 철수와 재입장은 
   const duplicate = session.cards.hand.find(card=>card?.cardId==='pokemon-025'); assert.ok(duplicate);
   assert.ok(session.deployCard(duplicate.instanceId,3,1,'south'));
   assert.equal(session.cards.remaining,30);
-  session.battle.retreat(session.battle.units[0].id);
+  session.retreat(session.battle.units[0].id);
   assert.equal(session.cards.used,1); assert.deepEqual(deck.cardIds,before);
   const again = new BattleSession(stage,pokemonUnits,deck,owned,()=>0.1);
   assert.equal(again.cards.remaining,31); assert.equal(again.cards.used,0); assert.equal(again.battle.units.length,0);

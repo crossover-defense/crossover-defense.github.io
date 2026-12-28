@@ -12,6 +12,7 @@ import type { PlacementChoice, PlacementController } from './placement';
 import stageData from '../data/stage.json';
 import template from './battle.html?raw';
 import { portrait } from './card-art';
+import { describeSkill, getCardSkill } from '../core/skills';
 
 /** 전투 화면에 들어올 때만 Phaser를 생성합니다. 나갈 때 모든 입력/Canvas를 정리합니다. */
 export function mountBattle(root: HTMLElement, deck: Deck, collection: Collection, onExit: () => void): () => void {
@@ -44,7 +45,7 @@ const scene = new BattleScene(() => battle, (x, y) => {
     status.textContent = unit ? `${unit.pokemon.name} 선택 · 철수 시 코스트는 반환되지 않습니다.` : '하단 포켓몬을 타일까지 드래그해 주세요.';
   }
   refresh();
-}, refresh);
+}, refresh, dt => session.step(dt));
 
 let handRevision = -1;
 let choices: PlacementChoice[] = [];
@@ -66,13 +67,21 @@ function renderHand(): void {
   button.style.setProperty('--pokemon-color', pokemon.color);
   button.setAttribute('aria-label', `${pokemon.name}, ${pokemon.role}, 코스트 ${pokemon.cost}`);
   button.innerHTML = `<div class="card-top"><span>${pokemon.element}</span><strong>${pokemon.cost}<small> DP</small></strong></div><div class="portrait">${portrait(pokemon.id, pokemon.color)}</div><div class="card-name"><strong>${pokemon.name}</strong><span>${pokemon.role}</span></div><span class="card-state">선택 가능</span>`;
+  const skill = getCardSkill(handCard.cardId);
+  button.title = `${pokemon.name} · 기술: ${skill.name} (${skill.ppCost} PP) · ↑ PP 회복 · → 배치 ${pokemon.cost} 코스트`;
   element('roster').append(button); cards.set(handCard.instanceId, button);
   choices.push({ id: handCard.instanceId, pokemon });
   }
   placement = bindPlacement(placementState, scene, () => battle, choices, cards, {
     field: element('battlefield'), overlay: element('placement-overlay'), compass: element('placement-compass'),
     cancel: element<HTMLButtonElement>('placement-cancel'), ghost: element('placement-ghost'), hint: element('placement-hint'), status,
-  }, refresh, (instanceId, x, y, direction) => session.deployCard(instanceId, x, y, direction));
+    actionMenu: element('card-action-menu'), actionHint: element('card-action-hint'),
+    skillInfo: element('skill-info'), skillConfirm: element<HTMLButtonElement>('skill-confirm'),
+  }, refresh, (instanceId, x, y, direction) => session.deployCard(instanceId, x, y, direction), {
+    skillFor: id => session.skillFor(id), skillError: id => session.skillError(id),
+    previewSkill: (id,target) => session.previewSkill(id,target), castSkill: (id,target) => session.castSkill(id,target),
+    recoverPP: id => session.recoverPP(id),
+  });
 }
 
 function refresh(): void {
@@ -85,7 +94,8 @@ function refresh(): void {
   // 상태가 변했을 때만 DOM을 갱신해 Phaser의 매 프레임 렌더링과 비용을 분리합니다.
   const key = [battle.status, Math.floor(battle.cost), battle.life, battle.defeated, battle.leaked,
     Math.floor(battle.elapsed), battle.units.map(unit => `${unit.id}:${Math.ceil(unit.hp)}`).join(','),
-    scene.selectedPokemon?.id, scene.selectedUnit, scene.paused, scene.speed, placementState.phase, placementState.direction, session.cards.revision].join('|');
+    scene.selectedPokemon?.id, scene.selectedUnit, scene.paused, scene.speed, placementState.phase, placementState.direction, session.cards.revision, session.pp,
+    battle.units.map(unit => unit.attackBuffs.map(buff=>Math.ceil(buff.remaining)).join(',')).join('|'),session.cards.graveyard.length].join('|');
   if (key === lastUi) return;
   lastUi = key;
   element('life').textContent = String(battle.life);
@@ -96,6 +106,10 @@ function refresh(): void {
   element('slots').textContent = `${battle.units.length} / ${stage.deployLimit} 배치`;
   element('deck-remaining').textContent = String(session.cards.remaining);
   element('cards-used').textContent = String(session.cards.used);
+  element('pp').textContent = `${session.pp} / ${session.maxPP}`;
+  element('grave-count').textContent = String(session.cards.graveyard.length);
+  element('grave-count').title = session.cards.graveyard.map(card=>findPokemonCard(card.cardId)?.nameKo ?? card.cardId).join(', ') || '묘지가 비어 있습니다.';
+  element('reshuffle-count').textContent = String(session.cards.reshuffles);
   element('speed').textContent = placementState.active ? '0.1×' : `${scene.speed}×`;
   element<HTMLButtonElement>('speed').disabled = placementState.active;
   element('pause').textContent = scene.paused ? '계속 진행' : '일시정지';
@@ -106,6 +120,8 @@ function refresh(): void {
   element('selection-detail').textContent = selection
     ? `${selection.terrain === 'high' ? '높은 타일' : '지상 타일'} · 공격 ${selection.attack} / ${selection.interval}초 · 전방 ${selection.range}칸 · 체력 ${deployed ? Math.ceil(deployed.hp) : selection.hp}${deployed ? ` / ${selection.hp}` : ''}`
     : '높은 타일에는 원거리, 지상에는 저지 유닛을 배치할 수 있습니다.';
+  const selectedSkill = placementState.pokemonId && session.skillFor(placementState.pokemonId);
+  if (selectedSkill) element('selection-detail').textContent += ` · ${describeSkill(selectedSkill)}`;
   element('retreat').hidden = !deployed || battle.status === 'won' || battle.status === 'lost';
   document.querySelectorAll<HTMLButtonElement>('[data-direction]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.direction === placementState.direction));
@@ -116,10 +132,11 @@ function refresh(): void {
     const card = cards.get(choice.id);
     if (!card) continue;
     const isDeployed = battle.units.some(unit => unit.pokemon.id === pokemon.id);
-    card.disabled = isDeployed || battle.cost < pokemon.cost || battle.status === 'won' || battle.status === 'lost';
+    // 배치 불가 카드도 기술/PP 회복으로 사용할 수 있으므로 카드 자체는 비활성화하지 않습니다.
+    card.disabled = battle.status === 'won' || battle.status === 'lost';
     card.setAttribute('aria-pressed', String(placementState.pokemonId === choice.id));
     const label = card.querySelector('.card-state');
-    if (label) label.textContent = isDeployed ? '배치 중' : battle.cost < pokemon.cost ? '코스트 부족' : '선택 가능';
+    if (label) label.textContent = isDeployed ? '기술 / PP' : battle.cost < pokemon.cost ? '배치 DP 부족' : '←기술 ↑PP →배치';
   }
   const overlay = element('battle-overlay');
   overlay.hidden = battle.status === 'running';
@@ -147,7 +164,7 @@ element('speed').addEventListener('click', () => { scene.speed = scene.speed ===
 element('restart').addEventListener('click', reset, { signal: events.signal });
 element('leave-battle').addEventListener('click', onExit, { signal: events.signal });
 element('retreat').addEventListener('click', () => {
-  if (scene.selectedUnit !== null) battle.retreat(scene.selectedUnit);
+  if (scene.selectedUnit !== null) session.retreat(scene.selectedUnit);
   scene.selectedUnit = null; status.textContent = '철수했습니다. 코스트는 반환되지 않습니다.'; refresh();
 }, { signal: events.signal });
 element('cancel').addEventListener('click', () => { placement?.cancel(); scene.selectedUnit = null; refresh(); }, { signal: events.signal });
